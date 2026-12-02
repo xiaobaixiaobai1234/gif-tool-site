@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="4gYhkdrlMasrJWdyP6OCku">
+<head data-page-node-id="d2fzubpdNNAvWkFojWqRdx">
+  <meta charset="UTF-8" data-page-node-id="94VQDre39D6jhYAfCbbW9Z">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="LDf3ERRN4sUTmRkWyn2nfh">
+  <title>GIF 工具</title>
+  <style>
+/* ============================================================
+   GIF 工具 · 梦幻粉视觉系统 Dreamy Pink
+   雾面柔光底 + 玻璃拟态卡 + 玫瑰渐变 · 所有交互态在此定义
+   ============================================================ */
+:root{
+  --ink:#4a2437;
+  --ink-2:#8d6479;
+  --ink-3:#b594a6;
+  --rose-100:#ffe8f2;
+  --rose-200:#fbcfe8;
+  --rose-300:#f9a8d4;
+  --rose-400:#f472b6;
+  --rose-500:#ec4899;
+  --rose-600:#db2777;
+  --lilac-200:#ede8ff;
+  --lilac-300:#cfc4f7;
+  --line:rgba(219,39,119,.13);
+  --line-strong:rgba(219,39,119,.26);
+  --radius:24px;
+  --shadow-soft:0 16px 40px -22px rgba(219,39,119,.42), 0 2px 8px rgba(219,39,119,.05);
+  --shadow-card:0 34px 84px -40px rgba(219,39,119,.52), 0 1px 0 rgba(255,255,255,.95) inset;
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+html{
+  background:
+    radial-gradient(1200px 680px at 10% -10%, #ffd9ee 0%, rgba(255,217,238,0) 60%),
+    radial-gradient(1000px 620px at 98% 0%, #e4dcff 0%, rgba(228,220,255,0) 58%),
+    radial-gradient(900px 560px at 84% 102%, #ffe7d6 0%, rgba(255,231,214,0) 60%),
+    radial-gradient(820px 520px at 0% 88%, #fde6f8 0%, rgba(253,230,248,0) 62%),
+    linear-gradient(180deg,#fffafd 0%,#fdf1f8 42%,#f9f1ff 100%);
+  background-attachment:fixed;
+}
+
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  line-height:1.6;
+  min-height:100vh;
+  padding-bottom:28px;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+/* 两团缓慢呼吸的柔光，制造景深 */
+body::before,
+body::after{
+  content:"";
+  position:fixed;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:-1;
+  filter:blur(76px);
+  opacity:.8;
+}
+body::before{
+  width:490px; height:490px; left:-170px; top:-150px;
+  background:radial-gradient(circle,#ffc9e4 0%,rgba(255,201,228,0) 70%);
+  animation:glowDrift 18s ease-in-out infinite alternate;
+}
+body::after{
+  width:540px; height:540px; right:-190px; bottom:-210px;
+  background:radial-gradient(circle,#d9ccff 0%,rgba(217,204,255,0) 72%);
+  animation:glowDrift 22s ease-in-out infinite alternate-reverse;
+}
+@keyframes glowDrift{
+  from{ transform:translate3d(0,0,0) scale(1); }
+  to{ transform:translate3d(40px,30px,0) scale(1.12); }
+}
+
+::selection{ background:rgba(249,168,212,.55); color:#7a1e4a; }
+
+/* ---------- 顶部 ---------- */
+header{ text-align:center; padding:44px 24px 6px; position:relative; }
+
+.brand-glass{
+  display:inline-flex; align-items:center; gap:9px;
+  padding:7px 16px 7px 13px; margin-bottom:18px;
+  border-radius:99px;
+  background:rgba(255,255,255,.72);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 10px 24px -14px rgba(219,39,119,.6), inset 0 1px 0 #fff;
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  font-size:11px; font-weight:700; letter-spacing:2.6px; color:#b35c86;
+}
+.brand-dot{
+  width:6px; height:6px; border-radius:50%;
+  background:linear-gradient(135deg,#f472b6,#c084fc);
+  box-shadow:0 0 0 4px rgba(244,114,182,.16);
+}
+
+header h1{
+  font-size:34px; font-weight:800; letter-spacing:3px; line-height:1.25;
+  background:linear-gradient(115deg,#db2777 0%,#a855f7 52%,#f472b6 100%);
+  -webkit-background-clip:text; background-clip:text;
+  color:transparent; -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 8px 20px rgba(219,39,119,.22));
+}
+header p{
+  margin-top:13px; font-size:13.5px; color:var(--ink-2);
+  letter-spacing:2.2px; font-weight:500;
+}
+
+/* ---------- 标签胶囊组 ---------- */
+.tabs{
+  display:flex; gap:6px; justify-content:center;
+  max-width:566px; margin:28px auto 0; padding:7px;
+  background:rgba(255,255,255,.64);
+  border:1px solid rgba(255,255,255,.94);
+  border-radius:99px;
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+  backdrop-filter:blur(18px) saturate(150%);
+  box-shadow:0 20px 44px -28px rgba(219,39,119,.6), inset 0 1px 0 #fff;
+}
+.tab{
+  flex:1; padding:11px 12px;
+  border:none; background:transparent; border-radius:99px;
+  cursor:pointer; font-family:inherit;
+  font-size:14px; font-weight:600; letter-spacing:.6px; color:var(--ink-2);
+  white-space:nowrap;
+  transition:all .28s var(--ease);
+}
+.tab:hover:not(.active){ color:var(--rose-600); background:rgba(255,255,255,.62); }
+.tab.active{
+  color:var(--rose-600);
+  background:linear-gradient(135deg,#ffffff,#fff5fa);
+  box-shadow:0 12px 26px -14px rgba(219,39,119,.7),
+             0 0 0 1px rgba(251,207,232,.9),
+             inset 0 1px 0 #fff;
+  transform:translateY(-1px);
+}
+
+/* ---------- 主卡片 ---------- */
+.panel{
+  display:none;
+  position:relative;
+  max-width:760px; margin:20px auto 0;
+  padding:30px 28px 36px;
+  background:rgba(255,255,255,.78);
+  border:1px solid rgba(255,255,255,.94);
+  border-radius:28px;
+  -webkit-backdrop-filter:blur(22px) saturate(150%);
+  backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:var(--shadow-card), 0 0 0 1px rgba(251,207,232,.5);
+}
+.panel::before{
+  content:""; position:absolute; top:0; left:34px; right:34px; height:1px;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0));
+  pointer-events:none;
+}
+/* 注意：这里不能用 animation-fill-mode:both——一旦动画没推进（后台加载、
+   省电模式等），面板会永久停在 opacity:0 变成空白页。不填 fill 时动画结束即回归正常态 */
+.panel.active{ display:block; animation:riseIn .5s var(--ease); }
+@keyframes riseIn{
+  from{ opacity:0; transform:translateY(16px); }
+  to{ opacity:1; transform:none; }
+}
+
+/* ---------- 上传区 ---------- */
+.upload-area{
+  position:relative; overflow:hidden;
+  border:1.5px dashed rgba(236,72,153,.32);
+  border-radius:22px;
+  padding:46px 22px 42px;
+  text-align:center; cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,246,250,.72));
+  transition:all .3s var(--ease);
+}
+.upload-area::before{
+  content:""; position:absolute; left:50%; top:-46%;
+  width:440px; height:440px; transform:translateX(-50%);
+  background:radial-gradient(circle,rgba(251,207,232,.6) 0%,rgba(251,207,232,0) 68%);
+  pointer-events:none;
+  transition:opacity .3s;
+}
+.upload-area:hover,
+.upload-area.dragover{
+  border-color:rgba(236,72,153,.6);
+  background:linear-gradient(180deg,#fff,#fff8fb);
+  box-shadow:0 22px 46px -26px rgba(236,72,153,.6);
+  transform:translateY(-2px);
+}
+.upload-area > p:first-of-type{
+  position:relative;
+  color:var(--ink); font-size:17px; font-weight:600; letter-spacing:.4px;
+}
+.upload-area > p:first-of-type::before{
+  content:"↑";
+  display:flex; align-items:center; justify-content:center;
+  width:56px; height:56px; margin:0 auto 16px;
+  border-radius:50%;
+  background:linear-gradient(160deg,#ffffff,#ffe4ef);
+  color:#db2777; font-size:24px; font-weight:700; line-height:1;
+  box-shadow:0 12px 26px -12px rgba(219,39,119,.65), inset 0 1px 0 #fff;
+  transition:transform .3s var(--ease);
+}
+.upload-area:hover > p:first-of-type::before{ transform:translateY(-3px) scale(1.04); }
+.upload-area .hint{
+  position:relative;
+  color:var(--ink-3); font-size:12.5px; margin-top:8px; letter-spacing:.4px;
+}
+
+/* ---------- 素材预览 ---------- */
+.settings{ margin-top:22px; }
+.preview-row{ display:flex; gap:20px; align-items:flex-start; margin-bottom:22px; }
+.preview-box{
+  flex:0 0 320px; max-width:320px; min-height:172px;
+  display:flex; align-items:center; justify-content:center;
+  border:1px solid rgba(255,255,255,.9);
+  border-radius:18px; overflow:hidden;
+  background:linear-gradient(160deg,#ffffff,#fff2f8);
+  box-shadow:0 18px 40px -24px rgba(219,39,119,.6);
+}
+.preview-box video,
+.preview-box img{ width:100%; display:block; }
+.info-box{
+  flex:1; min-width:0; font-size:13px; color:var(--ink-2);
+  background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,246,250,.8));
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:16px 18px;
+  box-shadow:inset 0 1px 0 #fff;
+}
+.info-box p{
+  margin-bottom:8px;
+  display:flex; align-items:baseline; justify-content:space-between; gap:14px;
+}
+.info-box p:last-of-type{ margin-bottom:0; }
+.info-box span{
+  color:var(--ink); font-weight:600;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:62%;
+}
+
+/* ---------- 控件 ---------- */
+.control-group{ display:flex; gap:26px; margin-bottom:18px; flex-wrap:wrap; }
+.control-group label{
+  display:flex; align-items:center; gap:10px;
+  font-size:14px; color:var(--ink); flex-wrap:wrap;
+}
+.control-group label > span:first-child{
+  white-space:nowrap; min-width:70px;
+  color:#7c5167; font-size:13px; letter-spacing:.5px; font-weight:500;
+}
+.hint-inline{ color:#a1738a; font-size:12px; letter-spacing:.2px; }
+.target-size-label{ flex-wrap:wrap; }
+
+.control-group input[type="number"]{
+  width:86px; padding:9px 13px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:#fff;
+  color:var(--ink); font-size:14px; font-weight:600;
+  font-family:inherit;
+  box-shadow:inset 0 1px 3px rgba(219,39,119,.06);
+  transition:all .22s var(--ease);
+}
+.control-group select{
+  padding:9px 12px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:#fff;
+  color:var(--ink); font-size:14px; font-family:inherit;
+  cursor:pointer;
+  box-shadow:inset 0 1px 3px rgba(219,39,119,.06);
+  transition:all .22s var(--ease);
+}
+.control-group input[type="number"]:focus,
+.control-group select:focus{
+  outline:none;
+  border-color:var(--rose-300);
+  box-shadow:0 0 0 4px rgba(251,207,232,.55);
+}
+
+/* 滑杆：粉色渐变轨道 + 带光晕的白色圆钮 */
+.control-group input[type="range"]{
+  -webkit-appearance:none; appearance:none;
+  width:152px; height:20px;
+  background:transparent; outline:none; cursor:pointer;
+}
+.control-group input[type="range"]::-webkit-slider-runnable-track{
+  height:6px; border-radius:99px;
+  background:linear-gradient(90deg,#f9a8d4 0%,#f472b6 46%,#c084fc 100%);
+  box-shadow:inset 0 1px 2px rgba(219,39,119,.18);
+}
+.control-group input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none; appearance:none;
+  width:20px; height:20px; margin-top:-7px; border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#fff 0%,#fff 55%,#ffe9f3 100%);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 4px 12px rgba(219,39,119,.45), 0 0 0 4px rgba(255,255,255,.55);
+  transition:transform .16s var(--ease), box-shadow .16s;
+}
+.control-group input[type="range"]::-webkit-slider-thumb:hover{
+  transform:scale(1.14);
+  box-shadow:0 6px 16px rgba(219,39,119,.5), 0 0 0 6px rgba(251,207,232,.6);
+}
+.control-group input[type="range"]::-moz-range-thumb{
+  width:18px; height:18px; border-radius:50%; border:none;
+  background:#fff; box-shadow:0 4px 12px rgba(219,39,119,.45);
+}
+.control-group input[type="range"]::-moz-range-track{
+  height:6px; border-radius:99px;
+  background:linear-gradient(90deg,#f9a8d4,#c084fc);
+}
+/* 滑杆右侧的实时数值：小胶囊 */
+.control-group input[type="range"] + span{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:48px; padding:5px 11px;
+  border-radius:99px;
+  background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,238,246,.95));
+  border:1px solid rgba(251,207,232,.9);
+  color:var(--rose-600); font-size:12.5px; font-weight:700;
+  font-variant-numeric:tabular-nums;
+  box-shadow:0 6px 16px -10px rgba(219,39,119,.7), inset 0 1px 0 #fff;
+}
+
+/* ---------- 进度条 ---------- */
+.progress-bar{
+  position:relative; width:100%; height:34px;
+  border-radius:99px; overflow:hidden; margin-bottom:18px;
+  background:rgba(255,255,255,.86);
+  border:1px solid var(--line);
+  box-shadow:inset 0 2px 6px rgba(219,39,119,.09);
+}
+.progress-fill{
+  position:absolute; top:0; left:0; height:100%; width:0%;
+  border-radius:99px;
+  background:linear-gradient(90deg,#f9a8d4 0%,#f472b6 46%,#c084fc 100%);
+  box-shadow:0 0 20px rgba(244,114,182,.55);
+  transition:width .25s var(--ease);
+  overflow:hidden;
+}
+.progress-fill::after{
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(100deg,rgba(255,255,255,0) 22%,rgba(255,255,255,.6) 50%,rgba(255,255,255,0) 78%);
+  background-size:200% 100%;
+  animation:shimmer 1.7s linear infinite;
+}
+@keyframes shimmer{
+  from{ background-position:200% 0; }
+  to{ background-position:-200% 0; }
+}
+.progress-text{
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  padding:4px 14px;
+  border-radius:99px;
+  background:rgba(255,255,255,.86);
+  border:1px solid rgba(255,255,255,.9);
+  font-size:12px; font-weight:700; letter-spacing:.4px; color:#a11a5c;
+  white-space:nowrap;
+  box-shadow:0 4px 12px -7px rgba(219,39,119,.7);
+}
+
+/* ---------- 按钮 ---------- */
+.btn-primary{
+  position:relative;
+  display:inline-block;
+  padding:13px 34px;
+  border:none; border-radius:99px;
+  background:linear-gradient(135deg,#f472b6 0%,#ec4899 52%,#db2777 100%);
+  color:#fff;
+  font-size:15px; font-weight:600; letter-spacing:.8px;
+  font-family:inherit;
+  cursor:pointer; text-decoration:none; text-align:center;
+  overflow:hidden;
+  box-shadow:0 16px 34px -14px rgba(219,39,119,.8), inset 0 1px 0 rgba(255,255,255,.45);
+  transition:transform .2s var(--ease), box-shadow .2s var(--ease), filter .2s;
+}
+.btn-primary::after{
+  content:""; position:absolute; top:0; left:-60%; width:40%; height:100%;
+  background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.42),rgba(255,255,255,0));
+  transform:skewX(-18deg);
+  transition:left .55s var(--ease);
+  pointer-events:none;
+}
+.btn-primary:hover{
+  transform:translateY(-2px);
+  filter:saturate(1.06);
+  box-shadow:0 22px 42px -16px rgba(219,39,119,.85), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.btn-primary:hover::after{ left:120%; }
+.btn-primary:active{ transform:translateY(0) scale(.99); }
+.btn-primary:disabled{ opacity:.5; cursor:not-allowed; transform:none; filter:none; }
+
+.btn-secondary{
+  background:rgba(255,255,255,.96);
+  color:var(--rose-600);
+  border:1px solid rgba(244,114,182,.55);
+  box-shadow:0 12px 26px -18px rgba(219,39,119,.7), inset 0 1px 0 #fff;
+  margin-left:10px;
+}
+.btn-secondary:hover{
+  background:#fff5fa; color:var(--rose-500);
+  border-color:rgba(244,114,182,.8);
+  box-shadow:0 16px 30px -18px rgba(219,39,119,.8), inset 0 1px 0 #fff;
+}
+.btn-row{ display:flex; align-items:center; flex-wrap:wrap; gap:0; }
+.btn-row .btn-primary{ margin-bottom:0; }
+.btn-inline-row{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+.btn-inline-row .btn-primary{ margin-left:0; }
+
+.btn-remove{
+  display:inline-block; margin-top:12px; padding:7px 16px;
+  background:#fff; color:var(--ink-3);
+  border:1px solid var(--line);
+  border-radius:99px;
+  font-size:12.5px; font-family:inherit; cursor:pointer;
+  transition:all .22s var(--ease);
+}
+.btn-remove:hover{
+  border-color:rgba(244,114,182,.7); color:var(--rose-600);
+  background:#fff5fa;
+  box-shadow:0 8px 18px -12px rgba(219,39,119,.7);
+}
+
+/* ---------- 结果区 ---------- */
+.result{
+  margin-top:28px; padding-top:24px;
+  border-top:1px solid rgba(249,168,212,.42);
+}
+.result img{
+  max-width:100%; display:block;
+  border-radius:16px; margin:0 auto 14px;
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 20px 44px -26px rgba(219,39,119,.65);
+}
+.result p{ color:#6f4459; font-size:13.5px; margin-bottom:14px; }
+.result p span{ color:var(--ink); font-weight:700; }
+.compare-row{ display:flex; gap:18px; margin-bottom:18px; }
+.compare-row > div{ flex:1; text-align:center; min-width:0; }
+.compare-row img{
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:16px;
+  box-shadow:0 16px 36px -24px rgba(219,39,119,.6);
+}
+.compare-label{
+  display:inline-block; margin-bottom:10px; padding:4px 14px;
+  border-radius:99px;
+  background:rgba(255,255,255,.9);
+  border:1px solid rgba(251,207,232,.95);
+  color:var(--rose-600); font-size:12.5px; font-weight:700; letter-spacing:.6px;
+  box-shadow:0 8px 18px -14px rgba(219,39,119,.8);
+}
+
+footer{
+  text-align:center; padding:30px 20px 36px;
+  color:var(--ink-3); font-size:12px; letter-spacing:.6px;
+  position:relative;
+}
+footer::before{
+  content:""; display:block; width:64px; height:2px; margin:0 auto 18px;
+  border-radius:99px;
+  background:linear-gradient(90deg,rgba(251,207,232,0),#f9a8d4,rgba(196,181,253,0));
+}
+
+/* ==================== 框选录制面板 ==================== */
+.rec-lead{
+  position:relative; overflow:hidden;
+  isolation:isolate;
+  background:linear-gradient(135deg,rgba(255,240,247,.96) 0%,rgba(255,255,255,.88) 58%,rgba(243,238,255,.92) 100%);
+  border:1px solid rgba(251,207,232,.95);
+  border-radius:20px;
+  padding:18px 20px; margin-bottom:22px;
+  font-size:14px; line-height:1.85; color:#7a2b53;
+  box-shadow:0 16px 36px -26px rgba(219,39,119,.6), inset 0 1px 0 #fff;
+}
+.rec-lead::after{
+  content:""; position:absolute; right:-46px; top:-70px;
+  width:190px; height:190px; border-radius:50%; pointer-events:none;
+  z-index:-1;
+  background:radial-gradient(circle,rgba(251,207,232,.8) 0%,rgba(251,207,232,0) 70%);
+}
+.rec-lead strong{ font-weight:700; color:#9d2463; }
+.rec-lead .hint-inline{ color:#a97b92; display:block; margin-top:6px; line-height:1.8; }
+
+/* ---------- 录制取景：页内操作，不锁定窗口焦点 ---------- */
+.rec-quality{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.rec-quality span{font-size:12px;color:#9d2463;background:#fff0f7;border:1px solid var(--line);padding:4px 11px;border-radius:99px}
+.rec-options{margin:20px 0;color:var(--ink-2);font-size:13px}
+.rec-options summary{cursor:pointer;margin-bottom:12px}
+.rec-options .control-group{gap:18px;margin:12px 0}
+.rec-workspace{display:none;margin-top:22px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff9fc}
+.rec-workspace.show{display:block}
+.rec-workspace-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;flex-wrap:wrap;font-size:13px}
+.rec-text-btn{border:0;background:transparent;color:var(--rose-600);font:inherit;cursor:pointer;padding:6px}
+.rec-overlay{position:relative;height:clamp(220px,46vh,460px);overflow:hidden;background:#1d1620;cursor:crosshair;touch-action:none;user-select:none}
+.rec-overlay video,.rec-snap{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.rec-overlay video{visibility:hidden}
+.rec-overlay.live video{visibility:visible}
+.rec-snap{display:none;background:#1d1620}
+.rec-snap.show{display:block}
+.rec-sel{position:absolute;display:none;border:2px solid #ff80bc;background:rgba(244,114,182,.04);box-shadow:0 0 0 3000px rgba(15,6,20,.48);cursor:move;touch-action:none}
+.rec-sel.show{display:block}
+.rec-sel-label{position:absolute;left:4px;top:4px;padding:2px 7px;border-radius:5px;background:#9d2463;color:#fff;font-size:11px;white-space:nowrap;pointer-events:none}
+.rec-handle{position:absolute;width:12px;height:12px;border:2px solid #fff;background:#e74799;border-radius:3px}
+.rec-handle[data-handle="nw"]{left:-7px;top:-7px;cursor:nwse-resize}
+.rec-handle[data-handle="n"]{left:calc(50% - 6px);top:-7px;cursor:ns-resize}
+.rec-handle[data-handle="ne"]{right:-7px;top:-7px;cursor:nesw-resize}
+.rec-handle[data-handle="e"]{right:-7px;top:calc(50% - 6px);cursor:ew-resize}
+.rec-handle[data-handle="se"]{right:-7px;bottom:-7px;cursor:nwse-resize}
+.rec-handle[data-handle="s"]{left:calc(50% - 6px);bottom:-7px;cursor:ns-resize}
+.rec-handle[data-handle="sw"]{left:-7px;bottom:-7px;cursor:nesw-resize}
+.rec-handle[data-handle="w"]{left:-7px;top:calc(50% - 6px);cursor:ew-resize}
+.rec-tip{padding:10px 14px;font-size:12px;color:var(--ink-2)}
+.rec-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line)}
+.rec-actions label{font-size:12px;display:flex;align-items:center;gap:5px}
+.rec-actions input{width:82px;border:1px solid var(--line);padding:7px;border-radius:8px;font:inherit;color:var(--ink);background:#fff}
+.rec-actions .btn-primary{padding:9px 22px;margin-left:auto}
+.rec-status{margin-top:16px;font-size:13px;color:var(--ink-2);line-height:1.8}
+.rec-hud{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0;padding:14px 16px;border-radius:16px;background:#fff0f7;border:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums}
+.rec-hud.show{display:flex}
+.rec-hud .dot{width:9px;height:9px;border-radius:50%;background:#e33878;box-shadow:0 0 0 4px #fbd4e4}
+.rec-hud button{margin-left:auto;padding:8px 20px}
+button:focus-visible,summary:focus-visible{outline:3px solid #c084fc;outline-offset:3px}
+@media(max-width:480px){.rec-actions{gap:8px}.rec-actions input{width:66px}.rec-actions .btn-primary{width:100%;margin:6px 0 0}.rec-overlay{height:240px}}
+
+/* ---------- 自定义滚动条 ---------- */
+::-webkit-scrollbar{ width:10px; height:10px; }
+::-webkit-scrollbar-track{ background:transparent; }
+::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,#f9a8d4,#e9d5ff);
+  border-radius:99px;
+  border:3px solid transparent;
+  background-clip:padding-box;
+}
+::-webkit-scrollbar-thumb:hover{ background:linear-gradient(180deg,#f472b6,#c084fc); background-clip:padding-box; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width:760px){
+  header{ padding:34px 18px 4px; }
+  header h1{ font-size:27px; letter-spacing:1.6px; }
+  header p{ font-size:12.5px; letter-spacing:1.4px; }
+  .tabs{ margin:22px 14px 0; padding:6px; max-width:none; }
+  .tab{ padding:10px 6px; font-size:13px; letter-spacing:.2px; }
+  .panel{ margin:16px 12px 0; padding:22px 18px 28px; border-radius:24px; }
+  .preview-row{ flex-direction:column; }
+  .preview-box{ flex:none; max-width:100%; width:100%; }
+  .info-box{ width:100%; }
+  .compare-row{ flex-direction:column; }
+  .control-group{ gap:14px; }
+  /* 窄屏改用三列网格：标签名 | 控件 | 数值，提示文字独占一行，永不挤压 */
+  .control-group label{
+    width:100%;
+    display:grid;
+    grid-template-columns:72px minmax(0,1fr) auto;
+    align-items:center;
+    gap:9px 10px;
+  }
+  .control-group label > span:first-child{ min-width:0; }
+  .control-group input[type="range"]{ width:100%; min-width:0; }
+  .control-group label > .hint-inline{ grid-column:1 / -1; }
+  .btn-primary{ padding:12px 26px; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
+
+/* ---------- 手绘编辑 ---------- */
+.ed-workspace{ margin-top:22px; }
+.ed-filebar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; font-size:13px; }
+.ed-filename{ font-weight:700; color:var(--ink); word-break:break-all; }
+.ed-filemeta{ color:#a1738a; font-size:12px; }
+.ed-filebar .btn-remove{ margin-left:auto; }
+.ed-tools{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.ed-tool{
+  font-size:13px; font-weight:700; color:#a3144f; cursor:pointer;
+  padding:8px 13px; border-radius:14px;
+  background:rgba(255,255,255,.7); border:1.5px solid #f4b8d2;
+  transition:transform .18s var(--ease), background .18s var(--ease), color .18s var(--ease);
+}
+.ed-tool:hover{ transform:translateY(-2px); background:#fff0f6; }
+.ed-tool.active{ background:var(--rose-500); border-color:var(--rose-600); color:#fff; box-shadow:0 8px 18px -10px rgba(219,39,119,.85); }
+.ed-undo, .ed-clear{ color:#8d6479; border-color:#e7c9d8; }
+.ed-style{ display:flex; align-items:center; gap:20px; flex-wrap:wrap; margin-bottom:14px; }
+.ed-colors{ display:flex; gap:9px; flex-wrap:wrap; }
+.ed-color{
+  width:26px; height:26px; border-radius:50%; cursor:pointer; padding:0;
+  background:var(--c); border:3px solid #fff; box-shadow:0 0 0 1.5px #e7c9d8;
+  transition:transform .18s var(--ease), box-shadow .18s var(--ease);
+}
+.ed-color:hover{ transform:scale(1.14); }
+.ed-color.active{ box-shadow:0 0 0 2.5px var(--rose-500); transform:scale(1.12); }
+.ed-width-label{ display:flex; align-items:center; gap:10px; font-size:13px; color:#a1738a; }
+.ed-width-label input[type=range]{ width:110px; accent-color:var(--rose-500); }
+.ed-width-label span{ min-width:16px; font-weight:700; color:var(--ink); }
+.ed-framebar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; font-size:12px; color:#a1738a; }
+.ed-framebar .rec-text-btn{ font-size:12px; }
+.ed-scope{ color:#c2185b; font-weight:700; background:#fff2f7; border-radius:10px; padding:3px 9px; }
+.ed-stage{
+  position:relative; width:100%; border-radius:18px; overflow:hidden;
+  border:1px solid #f3d7e2; background:#fff;
+  box-shadow:0 10px 26px -18px rgba(219,39,119,.5);
+  touch-action:none;
+}
+.ed-stage canvas{ display:block; width:100%; height:auto; cursor:crosshair; }
+.ed-stage.pen-mode canvas{ cursor:grab; }
+.ed-text-input{
+  position:absolute; left:12px; top:12px; z-index:3;
+  display:flex; gap:6px; align-items:center;
+  background:rgba(255,255,255,.95); border:1.5px solid #f4b8d2;
+  border-radius:12px; padding:6px 8px; box-shadow:0 8px 20px -10px rgba(219,39,119,.6);
+}
+.ed-text-input input{ font-size:13px; padding:6px 9px; border:1px solid #f0c9da; border-radius:8px; outline:none; width:190px; }
+.ed-text-input input:focus{ border-color:var(--rose-400); }
+.ed-tip{ font-size:12px; color:#a1738a; margin-top:9px; line-height:1.7; }
+.ed-scope-toggle{ display:flex; align-items:center; gap:6px; font-size:13px; color:#8d6479; cursor:pointer; }
+.ed-scope-toggle input{ accent-color:var(--rose-500); }
+@media (max-width:520px){
+  .ed-tool{ padding:7px 10px; font-size:12px; }
+  .ed-colors{ gap:7px; }
+  .ed-color{ width:23px; height:23px; }
+  .ed-filebar .btn-remove{ margin-left:0; }
+}
+</style>
+</head>
+<body data-page-node-id="B3FFmI6npM2QnPm7mTdoj4">
+  <header data-page-node-id="IwFR8fYce1XyEyFrNVEYlL">
+    <div class="brand-glass"><span class="brand-dot"></span>LOCAL · NO UPLOAD</div>
+    <h1 data-page-node-id="DSjTFHZW90b50ySpPj1Ph3">GIF 工具</h1>
+    <p data-page-node-id="AnlhSOOrfFGIjGBNdHlfe1">框选录制 · 视频转 GIF · GIF 压缩</p>
+  </header>
+
+  <nav class="tabs" data-page-node-id="xNems73OgG35GMU0BiHdkK">
+    <button class="tab active" data-tab="recgif" data-page-node-id="rGifTab01">框选录制</button>
+    <button class="tab" data-tab="video2gif" data-page-node-id="QXlZPCJX0ZFJPRq5fm9Y4R">视频转 GIF</button>
+    <button class="tab" data-tab="gifcompress" data-page-node-id="M5IyJMDKtNFFuCKP4nTBVI">GIF 压缩</button>
+    <button class="tab" data-tab="gifedit">手绘编辑</button>
+  </nav>
+
+  <!-- ==================== 框选录制 ==================== -->
+  <section id="recgif" class="panel active" data-page-node-id="recPanel01">
+    <div class="rec-lead">
+      <strong>在目标界面上框选录制</strong>
+      <span class="hint-inline">Windows 桌面版提供可移动、缩放的透明浮框，右下角直接开始、暂停和结束。下载后双击即可出现浮框。</span>
+      <a class="btn-primary" href="./GIF录制器.exe" download="GIF录制器.exe" style="margin-top:12px">下载桌面录制器</a>
+    </div>
+    <div class="rec-lead">
+      <strong>网页录制</strong>
+      <span class="hint-inline">网页选区在下方预览中调整。需要浮框一直显示在其他软件上方时，请使用桌面版。</span>
+    </div>
+    <div class="rec-quality"><span id="recQualityWidth">原始尺寸</span><span id="recQualityFps">20 帧 / 秒</span><span>256 色</span><span>本地处理</span></div>
+    <div class="btn-inline-row" id="recEntryActions">
+      <button class="btn-primary" id="recStartBtn">框选区域</button>
+      <button class="btn-primary btn-secondary" id="recFullBtn">直接录制</button>
+      <button class="rec-text-btn" id="recCaptureCancel" hidden>取消</button>
+    </div>
+    <p class="rec-status" id="recStatus" role="status" aria-live="polite">录单个应用选「窗口」，跨应用操作选「整个屏幕」。直接录制会在授权共享后立即开始。</p>
+    <details class="rec-options" id="recOptions">
+      <summary>画质设置</summary>
+      <div class="control-group">
+        <label><span>流畅度</span><input type="range" id="recFps" min="5" max="30" value="20" step="1"><span id="recFpsVal">20</span></label>
+        <label><span>输出尺寸</span><select id="recWidth"><option value="0">原始尺寸 · 高清</option><option value="1920">最长宽度 1920 px</option><option value="1280">最长宽度 1280 px</option><option value="960">最长宽度 960 px</option><option value="640">最长宽度 640 px</option></select></label>
+      </div>
+      <p class="hint-inline">高清 GIF 体积较大，录完可以一键压缩。清晰度以共享源的实际分辨率为准。</p>
+    </details>
+    <div class="rec-workspace" id="recWorkspace">
+      <div class="rec-workspace-head"><strong id="recSourceInfo">拖动框选录制范围</strong><div><button class="rec-text-btn" id="recRefresh">更新取景</button><button class="rec-text-btn" id="recChangeSource">更换画面</button><button class="rec-text-btn" id="recActCancel">取消</button></div></div>
+      <div class="rec-overlay" id="recOverlay" aria-label="录制范围预览，拖动框选，或用下方宽高输入调整">
+        <video id="recSource" muted playsinline></video>
+        <img class="rec-snap" id="recSnap" alt="共享画面取景">
+        <div class="rec-sel" id="recSel"><span class="rec-sel-label" id="recSelLabel"></span>
+          <i class="rec-handle" data-handle="nw"></i><i class="rec-handle" data-handle="n"></i><i class="rec-handle" data-handle="ne"></i><i class="rec-handle" data-handle="e"></i><i class="rec-handle" data-handle="se"></i><i class="rec-handle" data-handle="s"></i><i class="rec-handle" data-handle="sw"></i><i class="rec-handle" data-handle="w"></i>
+        </div>
+      </div>
+      <p class="rec-tip" id="recTip">拖动空白处框选，拖动选区移动，拖动边角调整大小。</p>
+      <div class="rec-actions" id="recActions">
+        <label>宽 <input id="recRegionWidth" type="number" min="2" step="1" aria-label="录制区域宽度"> px</label>
+        <label>高 <input id="recRegionHeight" type="number" min="2" step="1" aria-label="录制区域高度"> px</label>
+        <button class="rec-text-btn" id="recActFull">全画面</button>
+        <button class="btn-primary" id="recActStart">录制</button>
+      </div>
+    </div>
+    <div class="rec-hud" id="recHud"><span class="dot"></span><strong>录制中</strong><span id="recHudTime">00:00</span><span id="recHudFrames">0 KB</span><button class="btn-primary" id="recHudStop">停止录制</button></div>
+
+    <div class="progress-bar" id="recProgress" style="display:none">
+      <div class="progress-fill" id="recProgressFill"></div>
+      <span class="progress-text" id="recProgressText">正在生成 GIF...</span>
+    </div>
+
+    <div class="result" id="recResult" style="display:none">
+      <img id="recResultImg" alt="录制结果">
+      <p>
+        大小: <span id="recResultSize">-</span>
+        · 时长: <span id="recResultDur">-</span>
+        · <span id="recResultInfo">-</span>
+      </p>
+      <p id="recResultTip" style="display:none; color:#b45309; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 12px;">
+        这个 GIF 有点大，建议先压缩到目标大小再使用 👇
+      </p>
+      <div class="btn-row">
+        <a class="btn-primary" id="recDownload" download="recording.gif">下载 GIF</a>
+        <button class="btn-primary btn-secondary" id="recToEdit">去编辑</button>
+        <button class="btn-primary btn-secondary" id="recToCompress">去压缩</button>
+        <button class="btn-remove" id="recReset" style="margin-left:12px; margin-top:0;">重新录制</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 视频转 GIF ==================== -->
+  <section id="video2gif" class="panel" data-page-node-id="1WQnaL8oliVBk9MMPYc8TT">
+    <div class="upload-area" id="videoDrop" data-page-node-id="eZzRKJ5ka9iL2psoz79BZJ">
+      <p data-page-node-id="6c0HydpOqMGBSREpn0WIbz">点击或拖拽视频文件到这里</p>
+      <p class="hint" data-page-node-id="hJFNtu5i4ec4Wo5Klo2qgT">支持 MP4 / WebM / MOV / AVI</p>
+      <input type="file" id="videoInput" accept="video/*" hidden data-page-node-id="0wgVHWfYCYKxkhJcAQ5xpU">
+    </div>
+
+    <div class="settings" id="videoSettings" style="display:none" data-page-node-id="koaYuDB8rFk6lkFBusEr62">
+      <div class="preview-row" data-page-node-id="2yba0RcPvQmDFG26ezPsIz">
+        <div class="preview-box" data-page-node-id="ELKOFpS3tFiHlBi5CSN1wE">
+          <video id="videoPreview" controls muted data-page-node-id="mE9SJcuCpv2FCAT0W7JuMn"></video>
+        </div>
+        <div class="info-box" data-page-node-id="UzudrFH7UkzfEWFI3xbFY9">
+          <p data-page-node-id="jOqthTSSv2kQr4z3jJ4BR5">文件名: <span id="videoName" data-page-node-id="eRwPpby4WC22JGe1THx8Q6">-</span></p>
+          <p data-page-node-id="hMFHUH26EOdwOB31TmBU7Y">时长: <span id="videoDuration" data-page-node-id="nGHBGaSgYyO8bIA3oZG7Tw">-</span></p>
+          <p data-page-node-id="bvXjclz4MrkeHMbH5fDKhL">分辨率: <span id="videoResolution" data-page-node-id="hVOtIHEs7TBh76qggBmOaR">-</span></p>
+          <button class="btn-remove" id="v2gRemove" data-page-node-id="buE6YpkUnICW5qbePtkJwW">移除视频</button>
+        </div>
+      </div>
+
+      <div class="control-group" data-page-node-id="aSst4oMloecpzQF5ghBYYZ">
+        <label data-page-node-id="wXBbVS0z8fKriTZHAn4CkF">
+          <span data-page-node-id="QHZXWvrmf6sEIT9FwKcDgr">开始时间</span>
+          <input type="number" id="v2gStart" value="0" min="0" step="0.1" data-page-node-id="lt8q2tz1vtIJr3nCN5MKDE"> 秒
+        </label>
+        <label data-page-node-id="Blhx1ulyDNIlZWA4vo1QI3">
+          <span data-page-node-id="uNGLqAcDt7xh3dw5yX3vi2">持续时间</span>
+          <input type="number" id="v2gDuration" value="3" min="0.1" step="0.1" data-page-node-id="tJlb46W7hiXaVqZFQfQBDW"> 秒
+        </label>
+      </div>
+      <p class="hint-inline" style="margin:-8px 0 16px; line-height:1.8" data-page-node-id="lU0YXDuYkRGOSJA57eaanD">提示：默认转换整个视频；只想取一段时，调整「开始时间」并缩短「持续时间」即可。</p>
+
+      <div class="control-group" data-page-node-id="MCuorOhnu8p0fjtcrgHlQL">
+        <label data-page-node-id="Z6biaiGsVA7wzbrFDbHDQu">
+          <span data-page-node-id="S9T0I4FpQbpVjX9vVlfQ6c">流畅度</span>
+          <input type="range" id="v2gFps" min="5" max="30" value="15" data-page-node-id="bki0MCBw52TClJEtzILXrs">
+          <span id="v2gFpsVal" data-page-node-id="p32Q6AJMu4F77U1Hqov1mA">15</span>
+          <small class="hint-inline" data-page-node-id="FFOUaEvIliF1z6D9QoEGQW">（每秒画面数，越高越流畅，文件也越大）</small>
+        </label>
+      </div>
+
+      <div class="control-group" data-page-node-id="64BrcL3i8v1xa9Dd8OhKXN">
+        <label data-page-node-id="R2xCcODrhkgllX9AsLky7Q">
+          <span data-page-node-id="YC2xNFPaXB0Mn86vaKDRRp">画面宽度</span>
+          <input type="range" id="v2gWidth" min="120" max="1280" value="1280" step="40" data-page-node-id="EbeTE5H5bhfdnVTZ9l2Tsg">
+          <span id="v2gWidthVal" data-page-node-id="Zwj9ghRntdPmkS8FbGF4ca">1280</span>
+          <small class="hint-inline" data-page-node-id="O1AzCWOT15PH0tON6nLGPI">（像素，越大越清晰，文件也越大）</small>
+        </label>
+      </div>
+
+      <div class="control-group" data-page-node-id="xYIwm1czUN2GV7oWkkExMS">
+        <label data-page-node-id="FpSqixpgwHFgqeh6SzSqkc">
+          <span data-page-node-id="suPRnUAW7gRULO6KxWEEys">颜色丰富度</span>
+          <input type="range" id="v2gColors" min="2" max="256" value="256" step="2" data-page-node-id="ccyCHc9OjfxtZ7MBp6R4UW">
+          <span id="v2gColorsVal" data-page-node-id="0aDNsUDauEdgC8UzlrTIkA">256</span>
+          <small class="hint-inline" data-page-node-id="F5px2tiAhRjCqHMhDkmjn5">（越高色彩越真实，256 为最丰富）</small>
+        </label>
+      </div>
+
+      <div class="progress-bar" id="v2gProgress" style="display:none" data-page-node-id="kBO32AmL6znfC5m18uLlCF">
+        <div class="progress-fill" id="v2gProgressFill" data-page-node-id="TmbA8xlPPX75dRfVVa7dFG"></div>
+        <span class="progress-text" id="v2gProgressText" data-page-node-id="uHsLuJhRIy4TALgDEGqU2l">处理中...</span>
+      </div>
+
+      <button class="btn-primary" id="v2gConvert" data-page-node-id="r4sggY3zNLp8hbvAy17DrQ">生成 GIF</button>
+    </div>
+
+    <div class="result" id="v2gResult" style="display:none" data-page-node-id="k6ZUy9GFqPES0oRnrjW7iw">
+      <img id="v2gResultImg" alt="结果" data-page-node-id="MQ144vfxDztcvCD2D5uVmN">
+      <p data-page-node-id="XNHHatOTdxlWcv6kKa3KWy">大小: <span id="v2gResultSize" data-page-node-id="4EwGUjxdRNj8zlCGZXfsKR">-</span></p>
+      <div class="btn-row" data-page-node-id="eYilY9uGjVNgcdrAAWjFKp">
+        <a class="btn-primary" id="v2gDownload" download="output.gif" data-page-node-id="rATCwzPLTTYcR1Sn3NR2Pz">下载 GIF</a>
+        <button class="btn-primary btn-secondary" id="v2gToCompress" data-page-node-id="nYoWTKzCe9MfDHQEVktEhu">去压缩</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GIF 压缩 ==================== -->
+  <section id="gifcompress" class="panel" data-page-node-id="jXcf2mF0UFu1lvI9vbm0L2">
+    <div class="upload-area" id="gifDrop" data-page-node-id="8PQ6aqHD3oTvyPPfjQI6J8">
+      <p data-page-node-id="aakldigMkhRyCAkSHHA0cX">点击或拖拽 GIF 文件到这里</p>
+      <p class="hint" data-page-node-id="tdefDD39MggN3mxCDk6Wkm">支持 .gif 格式</p>
+      <input type="file" id="gifInput" accept="image/gif" hidden data-page-node-id="JpGVM8IkaP6NPtljui0SX8">
+    </div>
+
+    <div class="settings" id="gifSettings" style="display:none" data-page-node-id="jYww448kn8v05ZxJYcbmno">
+      <div class="preview-row" data-page-node-id="FQscuyayMECSqegir24Ota">
+        <div class="preview-box" data-page-node-id="Hi2LVygVrys2Ko4wY8Jf5k">
+          <img id="gifPreview" alt="预览" data-page-node-id="mjZoExxl2YNRivbJefm24v">
+        </div>
+        <div class="info-box" data-page-node-id="fJIVS7GCME5Saa3ip5YS8U">
+          <p data-page-node-id="xTav8Uuhl7Y2r4sRn0W6nL">文件名: <span id="gifName" data-page-node-id="uoDg6RFu6DKgkbndoOiy1n">-</span></p>
+          <p data-page-node-id="EKKqqigvOQwtcruvbctvvP">原始大小: <span id="gifOrigSize" data-page-node-id="eKb3yBUuvo0mlMnC1EEd5M">-</span></p>
+          <p data-page-node-id="4tnKRrINFDDeDyzqsyGADc">分辨率: <span id="gifResolution" data-page-node-id="GblPtX537yWG0EjtKu10vQ">-</span></p>
+          <p data-page-node-id="2vq3u5EaWvymwoYEbVmtWH">帧数: <span id="gifFrames" data-page-node-id="tL1OQMUfc8PslJUMkh55Gl">-</span></p>
+          <button class="btn-remove" id="gifRemove" data-page-node-id="Nr0wwrcWMRzrtGWQuyrGB2">移除 GIF</button>
+        </div>
+      </div>
+
+      <div class="control-group" data-page-node-id="jDGNUKUzVbAU13GFB2vSke">
+        <label class="target-size-label" data-page-node-id="xSDnoxRY9W8dChB9d4JoBg">
+          <span data-page-node-id="LJCb0fm4CDUmCV4TBEBQlG">目标大小</span>
+          <input type="number" id="gcTarget" value="10" min="0.1" step="0.1" data-page-node-id="0splycd2uWb2E6s6YIvm1z">
+          <select id="gcUnit" data-page-node-id="0PjmZYNJEPlFA7XJj60xPR">
+            <option value="MB" data-page-node-id="O20KnYOi8unNww4TDq2RHi">MB</option>
+            <option value="KB" data-page-node-id="r7Zai1M7EkKeyQdrj0dGdq">KB</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="control-group" data-page-node-id="fRZA3f2TjW6N0GUp5gOTUO">
+        <label data-page-node-id="hcC928ABDnHryWEH5UmTn2">
+          <span data-page-node-id="QlEf1pcXBUhyTArrkPBwZT">最多保留颜色</span>
+          <input type="range" id="gcMaxColors" min="8" max="256" value="256" step="8" data-page-node-id="2doFd4W9P9mI2C4xxXAojb">
+          <span id="gcMaxColorsVal" data-page-node-id="37qFBr8g1apFZgDbr1TE4n">256</span>
+          <small class="hint-inline" data-page-node-id="vznsKJ5pVpo7ovuAVrt2n7">（越低文件越小，但画面会变灰暗）</small>
+        </label>
+      </div>
+
+      <div class="control-group" data-page-node-id="1FXkayCak80H1l5VnraQIf">
+        <label data-page-node-id="TdapF0u9eBgjgOLTzIJYEg">
+          <span data-page-node-id="4E0B5GAaffyuzpMY8E1Fk6">最小画面宽度</span>
+          <input type="range" id="gcMinWidth" min="80" max="800" value="800" step="20" data-page-node-id="ANFybdgmIzyeBBwTxE3LKN">
+          <span id="gcMinWidthVal" data-page-node-id="pAg5MIBSi1L9pinfyzcKlw">800</span>
+          <small class="hint-inline" data-page-node-id="TYO6WQVBKA8Wl85SHnrisG">（像素，低于此宽度不再缩小）</small>
+        </label>
+      </div>
+
+      <div class="control-group" data-page-node-id="ZdBAfWL6CnrUbLOeiXrnKP">
+        <label data-page-node-id="rzxt0hiFzAKxdV55XKcgCb">
+          <span data-page-node-id="3PqJQptpVFqAeuusWoFa68">跳帧</span>
+          <input type="range" id="gcFrameStep" min="1" max="4" value="1" step="1" data-page-node-id="QNXehBytCv3joSk9ic1OtV">
+          <span id="gcFrameStepVal" data-page-node-id="hp7ozgcoLjwpDCCKKC1q5i">1</span>
+          <small class="hint-inline" data-page-node-id="n8cPk0vPzizVjxZhLERaEU">（每隔 N 帧丢掉一些画面，1 = 不丢）</small>
+        </label>
+      </div>
+
+      <div class="progress-bar" id="gcProgress" style="display:none" data-page-node-id="xWsY6YrEm50Nf67bh9C7oF">
+        <div class="progress-fill" id="gcProgressFill" data-page-node-id="do9FjKSBhtCxtHD3eqlB8U"></div>
+        <span class="progress-text" id="gcProgressText" data-page-node-id="WPNe2oi5EgejSy4GvOUHPs">处理中...</span>
+      </div>
+
+      <button class="btn-primary" id="gcCompress" data-page-node-id="2gRCzQrnwjpXIRk8MDBoAc">压缩 GIF</button>
+    </div>
+
+    <div class="result" id="gcResult" style="display:none" data-page-node-id="0yeUOfRKxeHpcJd7oUIiSq">
+      <div class="compare-row" data-page-node-id="YCzJllydaDgHRFEMMDDHs9">
+        <div data-page-node-id="pXdCMCJdHZvk61ZmBfy5Rb">
+          <p class="compare-label" data-page-node-id="lWiGODAfHG8yeExbnGxpjD">压缩前</p>
+          <img id="gcBeforeImg" alt="压缩前" data-page-node-id="dwFuKSzOj3uc22jNQVIVfD">
+          <p id="gcBeforeSize" data-page-node-id="w6cTMLjn1J19a07uNfF48U">-</p>
+        </div>
+        <div data-page-node-id="OxWpIG2edhwmo5u023GiXH">
+          <p class="compare-label" data-page-node-id="L5iNFZbUCdCo5j8oqOlasa">压缩后</p>
+          <img id="gcAfterImg" alt="压缩后" data-page-node-id="QnGGmV9EYUid8eoZlnuXRa">
+          <p id="gcAfterSize" data-page-node-id="GHkWgogFomCvYBlEdZLr04">-</p>
+        </div>
+      </div>
+      <p id="gcRatio" data-page-node-id="GcoXw9hQsAOYAuKniIBfME">-</p>
+      <a class="btn-primary" id="gcDownload" download="compressed.gif" data-page-node-id="0GufQ5HO2S9BFCu6jHieA7">下载压缩后 GIF</a>
+    </div>
+  </section>
+
+  <!-- ==================== 手绘编辑 ==================== -->
+  <section id="gifedit" class="panel">
+    <div class="rec-lead">
+      <strong>给 GIF 加上手绘标注</strong>
+      <span class="hint-inline">画箭头、框框、圈圈、写字，标注会跟着每一帧动。画完可直接下载，也能一键送去压缩。</span>
+    </div>
+
+    <div class="upload-area" id="edDrop">
+      <p>点击或拖拽 GIF 到这里</p>
+      <p class="hint">也可以从「框选录制」结果点「去编辑」直接送过来</p>
+      <input type="file" id="edInput" accept="image/gif" hidden>
+    </div>
+
+    <div class="ed-workspace" id="edWorkspace" style="display:none">
+      <div class="ed-filebar">
+        <span class="ed-filename" id="edFileName">-</span>
+        <span class="ed-filemeta" id="edFileMeta">-</span>
+        <button class="btn-remove" id="edRemove">移除</button>
+      </div>
+
+      <div class="ed-tools" id="edTools">
+        <button class="ed-tool active" data-tool="arrow" title="箭头">↗ 箭头</button>
+        <button class="ed-tool" data-tool="rect" title="方框">▢ 方框</button>
+        <button class="ed-tool" data-tool="ellipse" title="圆圈">◯ 圆圈</button>
+        <button class="ed-tool" data-tool="pen" title="自由画笔">✎ 画笔</button>
+        <button class="ed-tool" data-tool="text" title="文字">T 文字</button>
+        <button class="ed-tool" data-tool="eraser" title="擦除单笔">⌫ 擦除</button>
+        <button class="ed-tool ed-undo" data-tool="undo" title="撤销">↶ 撤销</button>
+        <button class="ed-tool ed-clear" data-tool="clear" title="清空">✕ 清空</button>
+      </div>
+
+      <div class="ed-style">
+        <div class="ed-colors" id="edColors">
+          <button class="ed-color active" data-color="#e11d48" style="--c:#e11d48" title="玫红"></button>
+          <button class="ed-color" data-color="#f59e0b" style="--c:#f59e0b" title="橙黄"></button>
+          <button class="ed-color" data-color="#10b981" style="--c:#10b981" title="绿色"></button>
+          <button class="ed-color" data-color="#3b82f6" style="--c:#3b82f6" title="蓝色"></button>
+          <button class="ed-color" data-color="#7c3aed" style="--c:#7c3aed" title="紫色"></button>
+          <button class="ed-color" data-color="#1f2937" style="--c:#1f2937" title="黑色"></button>
+          <button class="ed-color" data-color="#ffffff" style="--c:#ffffff" title="白色"></button>
+        </div>
+        <label class="ed-width-label">粗细
+          <input type="range" id="edWidth" min="2" max="14" value="4" step="1">
+          <span id="edWidthVal">4</span>
+        </label>
+      </div>
+
+      <div class="ed-framebar" id="edFramebar">
+        <button class="rec-text-btn" id="edFramePrev">‹ 上一帧</button>
+        <span id="edFrameLabel">第 1 / 1 帧</span>
+        <button class="rec-text-btn" id="edFrameNext">下一帧 ›</button>
+        <span class="ed-scope" id="edScope">标注范围：全部帧</span>
+      </div>
+
+      <div class="ed-stage" id="edStage">
+        <canvas id="edCanvas" aria-label="GIF 手绘标注画布"></canvas>
+        <div class="ed-text-input" id="edTextInput" style="display:none">
+          <input type="text" id="edTextValue" placeholder="输入文字，回车确认" maxlength="40">
+          <button class="rec-text-btn" id="edTextOk">确定</button>
+          <button class="rec-text-btn" id="edTextCancel">取消</button>
+        </div>
+      </div>
+      <p class="ed-tip" id="edTip">拖动鼠标绘制；文字工具点一下画面即可输入。所有标注默认应用到全部帧。</p>
+
+      <div class="progress-bar" id="edProgress" style="display:none">
+        <div class="progress-fill" id="edProgressFill"></div>
+        <span class="progress-text" id="edProgressText">正在生成 GIF...</span>
+      </div>
+
+      <div class="btn-inline-row" style="margin-top:16px;">
+        <button class="btn-primary" id="edExport">生成 GIF</button>
+        <label class="ed-scope-toggle"><input type="checkbox" id="edAllFrames" checked> 标注应用到全部帧</label>
+      </div>
+
+      <div class="result" id="edResult" style="display:none">
+        <img id="edResultImg" alt="编辑结果">
+        <p>大小: <span id="edResultSize">-</span> · <span id="edResultInfo">-</span></p>
+        <div class="btn-row">
+          <a class="btn-primary" id="edDownload" download="edited.gif">下载 GIF</a>
+          <button class="btn-primary btn-secondary" id="edToCompress">去压缩</button>
+          <button class="btn-remove" id="edAgain" style="margin-left:12px; margin-top:0;">继续编辑</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer data-page-node-id="BuqOvaPeolWOs6PCTcIwVU">
+    <p data-page-node-id="f0uzho4KaJnTqxm79iDP9p">所有处理在浏览器本地完成，不上传任何文件</p>
+  </footer>
+
+<script>
+// ==================== gifenc (v1.0.3) — inlined ====================
+var X={signature:"GIF",version:"89a",trailer:59,extensionIntroducer:33,applicationExtensionLabel:255,graphicControlExtensionLabel:249,imageSeparator:44,signatureSize:3,versionSize:3,globalColorTableFlagMask:128,colorResolutionMask:112,sortFlagMask:8,globalColorTableSizeMask:7,applicationIdentifierSize:8,applicationAuthCodeSize:3,disposalMethodMask:28,userInputFlagMask:2,transparentColorFlagMask:1,localColorTableFlagMask:128,interlaceFlagMask:64,idSortFlagMask:32,localColorTableSizeMask:7};function F(t=256){let e=0,s=new Uint8Array(t);return{get buffer(){return s.buffer},reset(){e=0},bytesView(){return s.subarray(0,e)},bytes(){return s.slice(0,e)},writeByte(r){n(e+1),s[e]=r,e++},writeBytes(r,o=0,i=r.length){n(e+i);for(let c=0;c<i;c++)s[e++]=r[c+o]},writeBytesView(r,o=0,i=r.byteLength){n(e+i),s.set(r.subarray(o,o+i),e),e+=i}};function n(r){var o=s.length;if(o>=r)return;var i=1024*1024;r=Math.max(r,o*(o<i?2:1.125)>>>0),o!=0&&(r=Math.max(r,256));let c=s;s=new Uint8Array(r),e>0&&s.set(c.subarray(0,e),0)}}var O=12,J=5003,lt=[0,1,3,7,15,31,63,127,255,511,1023,2047,4095,8191,16383,32767,65535];function at(t,e,s,n,r=F(512),o=new Uint8Array(256),i=new Int32Array(J),c=new Int32Array(J)){let x=i.length,a=Math.max(2,n);o.fill(0),c.fill(0),i.fill(-1);let l=0,f=0,g=a+1,h=g,b=!1,w=h,_=(1<<w)-1,u=1<<g-1,k=u+1,B=u+2,p=0,A=s[0],z=0;for(let y=x;y<65536;y*=2)++z;z=8-z,r.writeByte(a),I(u);let d=s.length;for(let y=1;y<d;y++){t:{let m=s[y],v=(m<<O)+A,M=m<<z^A;if(i[M]===v){A=c[M];break t}let V=M===0?1:x-M;for(;i[M]>=0;)if(M-=V,M<0&&(M+=x),i[M]===v){A=c[M];break t}I(A),A=m,B<1<<O?(c[M]=B++,i[M]=v):(i.fill(-1),B=u+2,b=!0,I(u))}}return I(A),I(k),r.writeByte(0),r.bytesView();function I(y){for(l&=lt[f],f>0?l|=y<<f:l=y,f+=w;f>=8;)o[p++]=l&255,p>=254&&(r.writeByte(p),r.writeBytesView(o,0,p),p=0),l>>=8,f-=8;if((B>_||b)&&(b?(w=h,_=(1<<w)-1,b=!1):(++w,_=w===O?1<<w:(1<<w)-1)),y==k){for(;f>0;)o[p++]=l&255,p>=254&&(r.writeByte(p),r.writeBytesView(o,0,p),p=0),l>>=8,f-=8;p>0&&(r.writeByte(p),r.writeBytesView(o,0,p),p=0)}}}var $=at;function D(t,e,s){return t<<8&63488|e<<2&992|s>>3}function G(t,e,s,n){return t>>4|e&240|(s&240)<<4|(n&240)<<8}function j(t,e,s){return t>>4<<8|e&240|s>>4}function R(t,e,s){return t<e?e:t>s?s:t}function T(t){return t*t}function tt(t,e,s){var n=0,r=1e100;let o=t[e],i=o.cnt,c=o.ac,x=o.rc,a=o.gc,l=o.bc;for(var f=o.fw;f!=0;f=t[f].fw){let h=t[f],b=h.cnt,w=i*b/(i+b);if(!(w>=r)){var g=0;s&&(g+=w*T(h.ac-c),g>=r)||(g+=w*T(h.rc-x),!(g>=r)&&(g+=w*T(h.gc-a),!(g>=r)&&(g+=w*T(h.bc-l),!(g>=r)&&(r=g,n=f))))}}o.err=r,o.nn=n}function Q(){return{ac:0,rc:0,gc:0,bc:0,cnt:0,nn:0,fw:0,bk:0,tm:0,mtm:0,err:0}}function ut(t,e){let s=e==="rgb444"?4096:65536,n=new Array(s),r=t.length;if(e==="rgba4444")for(let o=0;o<r;++o){let i=t[o],c=i>>24&255,x=i>>16&255,a=i>>8&255,l=i&255,f=G(l,a,x,c),g=f in n?n[f]:n[f]=Q();g.rc+=l,g.gc+=a,g.bc+=x,g.ac+=c,g.cnt++}else if(e==="rgb444")for(let o=0;o<r;++o){let i=t[o],c=i>>16&255,x=i>>8&255,a=i&255,l=j(a,x,c),f=l in n?n[l]:n[l]=Q();f.rc+=a,f.gc+=x,f.bc+=c,f.cnt++}else for(let o=0;o<r;++o){let i=t[o],c=i>>16&255,x=i>>8&255,a=i&255,l=D(a,x,c),f=l in n?n[l]:n[l]=Q();f.rc+=a,f.gc+=x,f.bc+=c,f.cnt++}return n}function H(t,e,s={}){let{format:n="rgb565",clearAlpha:r=!0,clearAlphaColor:o=0,clearAlphaThreshold:i=0,oneBitAlpha:c=!1}=s;if(!t||!t.buffer)throw new Error("quantize() expected RGBA Uint8Array data");if(!(t instanceof Uint8Array)&&!(t instanceof Uint8ClampedArray))throw new Error("quantize() expected RGBA Uint8Array data");let x=new Uint32Array(t.buffer),a=s.useSqrt!==!1,l=n==="rgba4444",f=ut(x,n),g=f.length,h=g-1,b=new Uint32Array(g+1);for(var w=0,u=0;u<g;++u){let C=f[u];if(C!=null){var _=1/C.cnt;l&&(C.ac*=_),C.rc*=_,C.gc*=_,C.bc*=_,f[w++]=C}}T(e)/w<.022&&(a=!1);for(var u=0;u<w-1;++u)f[u].fw=u+1,f[u+1].bk=u,a&&(f[u].cnt=Math.sqrt(f[u].cnt));a&&(f[u].cnt=Math.sqrt(f[u].cnt));var k,B,p;for(u=0;u<w;++u){tt(f,u,!1);var A=f[u].err;for(B=++b[0];B>1&&(p=B>>1,!(f[k=b[p]].err<=A));B=p)b[B]=k;b[B]=u}var z=w-e;for(u=0;u<z;){for(var d;;){var I=b[1];if(d=f[I],d.tm>=d.mtm&&f[d.nn].mtm<=d.tm)break;d.mtm==h?I=b[1]=b[b[0]--]:(tt(f,I,!1),d.tm=u);var A=f[I].err;for(B=1;(p=B+B)<=b[0]&&(p<b[0]&&f[b[p]].err>f[b[p+1]].err&&p++,!(A<=f[k=b[p]].err));B=p)b[B]=k;b[B]=I}var y=f[d.nn],m=d.cnt,v=y.cnt,_=1/(m+v);l&&(d.ac=_*(m*d.ac+v*y.ac)),d.rc=_*(m*d.rc+v*y.rc),d.gc=_*(m*d.gc+v*y.gc),d.bc=_*(m*d.bc+v*y.bc),d.cnt+=y.cnt,d.mtm=++u,f[y.bk].fw=y.fw,f[y.fw].bk=y.bk,y.mtm=h}let M=[];var V=0;for(u=0;;++V){let L=R(Math.round(f[u].rc),0,255),C=R(Math.round(f[u].gc),0,255),Y=R(Math.round(f[u].bc),0,255),E=255;if(l){if(E=R(Math.round(f[u].ac),0,255),c){let st=typeof c=="number"?c:127;E=E<=st?0:255}r&&E<=i&&(L=C=Y=o,E=0)}let K=l?[L,C,Y,E]:[L,C,Y];if(xt(M,K)||M.push(K),(u=f[u].fw)==0)break}return M}function xt(t,e){for(let s=0;s<t.length;s++){let n=t[s],r=n[0]===e[0]&&n[1]===e[1]&&n[2]===e[2],o=n.length>=4&&e.length>=4?n[3]===e[3]:!0;if(r&&o)return!0}return!1}function U(t,e){var s=0,n;for(n=0;n<t.length;n++){let r=t[n]-e[n];s+=r*r}return s}function P(t,e){return e>1?Math.round(t/e)*e:t}function et(t,{roundRGB:e=5,roundAlpha:s=10,oneBitAlpha:n=null}={}){let r=new Uint32Array(t.buffer);for(let o=0;o<r.length;o++){let i=r[o],c=i>>24&255,x=i>>16&255,a=i>>8&255,l=i&255;if(c=P(c,s),n){let f=typeof n=="number"?n:127;c=c<=f?0:255}l=P(l,e),a=P(a,e),x=P(x,e),r[o]=c<<24|x<<16|a<<8|l<<0}}function nt(t,e,s="rgb565"){if(!t||!t.buffer)throw new Error("quantize() expected RGBA Uint8Array data");if(!(t instanceof Uint8Array)&&!(t instanceof Uint8ClampedArray))throw new Error("quantize() expected RGBA Uint8Array data");if(e.length>256)throw new Error("applyPalette() only works with 256 colors or less");let n=new Uint32Array(t.buffer),r=n.length,o=s==="rgb444"?4096:65536,i=new Uint8Array(r),c=new Array(o),x=s==="rgba4444";if(s==="rgba4444")for(let a=0;a<r;a++){let l=n[a],f=l>>24&255,g=l>>16&255,h=l>>8&255,b=l&255,w=G(b,h,g,f),_=w in c?c[w]:c[w]=gt(b,h,g,f,e);i[a]=_}else{let a=s==="rgb444"?j:D;for(let l=0;l<r;l++){let f=n[l],g=f>>16&255,h=f>>8&255,b=f&255,w=a(b,h,g),_=w in c?c[w]:c[w]=bt(b,h,g,e);i[l]=_}}return i}function gt(t,e,s,n,r){let o=0,i=1e100;for(let c=0;c<r.length;c++){let x=r[c],a=x[3],l=q(a-n);if(l>i)continue;let f=x[0];if(l+=q(f-t),l>i)continue;let g=x[1];if(l+=q(g-e),l>i)continue;let h=x[2];l+=q(h-s),!(l>i)&&(i=l,o=c)}return o}function bt(t,e,s,n){let r=0,o=1e100;for(let i=0;i<n.length;i++){let c=n[i],x=c[0],a=q(x-t);if(a>o)continue;let l=c[1];if(a+=q(l-e),a>o)continue;let f=c[2];a+=q(f-s),!(a>o)&&(o=a,r=i)}return r}function rt(t,e,s=5){if(!t.length||!e.length)return;let n=t.map(i=>i.slice(0,3)),r=s*s,o=t[0].length;for(let i=0;i<e.length;i++){let c=e[i];c.length<o?c=[c[0],c[1],c[2],255]:c.length>o?c=c.slice(0,3):c=c.slice();let x=N(n,c.slice(0,3),U),a=x[0],l=x[1];l>0&&l<=r&&(t[a]=c)}}function q(t){return t*t}function W(t,e,s=U){let n=Infinity,r=-1;for(let o=0;o<t.length;o++){let i=t[o],c=s(e,i);c<n&&(n=c,r=o)}return r}function N(t,e,s=U){let n=Infinity,r=-1;for(let o=0;o<t.length;o++){let i=t[o],c=s(e,i);c<n&&(n=c,r=o)}return[r,n]}function ot(t,e,s=U){return t[W(t,e,s)]}function ct(t={}){let{initialCapacity:e=4096,auto:s=!0}=t,n=F(e),r=5003,o=new Uint8Array(256),i=new Int32Array(r),c=new Int32Array(r),x=!1;return{reset(){n.reset(),x=!1},finish(){n.writeByte(X.trailer)},bytes(){return n.bytes()},bytesView(){return n.bytesView()},get buffer(){return n.buffer},get stream(){return n},writeHeader:a,writeFrame(l,f,g,h={}){let{transparent:b=!1,transparentIndex:w=0,delay:_=0,palette:u=null,repeat:k=0,colorDepth:B=8,dispose:p=-1}=h,A=!1;if(s?x||(A=!0,a(),x=!0):A=Boolean(h.first),f=Math.max(0,Math.floor(f)),g=Math.max(0,Math.floor(g)),A){if(!u)throw new Error("First frame must include a { palette } option");pt(n,f,g,u,B),it(n,u),k>=0&&dt(n,k)}let z=Math.round(_/10);wt(n,p,z,b,w);let d=Boolean(u)&&!A;ht(n,f,g,d?u:null),d&&it(n,u),yt(n,l,f,g,B,o,i,c)}};function a(){ft(n,"GIF89a")}}function wt(t,e,s,n,r){t.writeByte(33),t.writeByte(249),t.writeByte(4),r<0&&(r=0,n=!1);var o,i;n?(o=1,i=2):(o=0,i=0),e>=0&&(i=e&7),i<<=2;let c=0;t.writeByte(0|i|c|o),S(t,s),t.writeByte(r||0),t.writeByte(0)}function pt(t,e,s,n,r=8){let o=1,i=0,c=Z(n.length)-1,x=o<<7|r-1<<4|i<<3|c,a=0,l=0;S(t,e),S(t,s),t.writeBytes([x,a,l])}function dt(t,e){t.writeByte(33),t.writeByte(255),t.writeByte(11),ft(t,"NETSCAPE2.0"),t.writeByte(3),t.writeByte(1),S(t,e),t.writeByte(0)}function it(t,e){let s=1<<Z(e.length);for(let n=0;n<s;n++){let r=[0,0,0];n<e.length&&(r=e[n]),t.writeByte(r[0]),t.writeByte(r[1]),t.writeByte(r[2])}}function ht(t,e,s,n){if(t.writeByte(44),S(t,0),S(t,0),S(t,e),S(t,s),n){let r=0,o=0,i=Z(n.length)-1;t.writeByte(128|r|o|0|i)}else t.writeByte(0)}function yt(t,e,s,n,r=8,o,i,c){$(s,n,e,r,t,o,i,c)}function S(t,e){t.writeByte(e&255),t.writeByte(e>>8&255)}function ft(t,e){for(var s=0;s<e.length;s++)t.writeByte(e.charCodeAt(s))}function Z(t){return Math.max(Math.ceil(Math.log2(t)),1)}
+var GIFEncoder=ct,applyPalette=nt,quantize=H;
+
+// ==================== gifuct-js (v2.1.2) + js-binary-schema-parser — inlined ====================
+function buildStream(uint8Data){return{data:uint8Data,pos:0}}
+function readByte(){return function(stream){return stream.data[stream.pos++]}}
+function peekByte(offset=0){return function(stream){return stream.data[stream.pos+offset]}}
+function readBytes(length){return function(stream){return stream.data.subarray(stream.pos,stream.pos+=length)}}
+function peekBytes(length){return function(stream){return stream.data.subarray(stream.pos,stream.pos+length)}}
+function readString(length){return function(stream){return Array.from(readBytes(length)(stream)).map(function(value){return String.fromCharCode(value)}).join('')}}
+function readUnsigned(littleEndian){return function(stream){var bytes=readBytes(2)(stream);return littleEndian?(bytes[1]<<8)+bytes[0]:(bytes[0]<<8)+bytes[1]}}
+function readArray(byteSize,totalOrFunc){return function(stream,result,parent){var total=typeof totalOrFunc==='function'?totalOrFunc(stream,result,parent):totalOrFunc;var parser=readBytes(byteSize);var arr=new Array(total);for(var i=0;i<total;i++){arr[i]=parser(stream)}return arr}}
+function subBitsTotal(bits,startIndex,length){var result=0;for(var i=0;i<length;i++){result+=bits[startIndex+i]&&Math.pow(2,length-i-1)}return result}
+function readBits(schema){return function(stream){var _byte=readByte()(stream);var bits=new Array(8);for(var i=0;i<8;i++){bits[7-i]=!!(_byte&(1<<i))}return Object.keys(schema).reduce(function(res,key){var def=schema[key];if(def.length){res[key]=subBitsTotal(bits,def.index,def.length)}else{res[key]=bits[def.index]}return res},{})}}
+function parse(stream,schema,result={},parent=result){if(Array.isArray(schema)){schema.forEach(function(partSchema){return parse(stream,partSchema,result,parent)})}else if(typeof schema==='function'){schema(stream,result,parent,parse)}else{var key=Object.keys(schema)[0];if(Array.isArray(schema[key])){parent[key]={};parse(stream,schema[key],result,parent[key])}else{parent[key]=schema[key](stream,result,parent,parse)}}return result}
+function conditional(schema,conditionFunc){return function(stream,result,parent){if(conditionFunc(stream,result,parent)){parse(stream,schema,result,parent)}}}
+function loop(schema,continueFunc){return function(stream,result,parent){var arr=[];var lastStreamPos=stream.pos;while(continueFunc(stream,result,parent)){var newParent={};parse(stream,schema,result,newParent);if(stream.pos===lastStreamPos)break;lastStreamPos=stream.pos;arr.push(newParent)}return arr}}
+var subBlocksSchema={blocks:function(stream){var terminator=0x00;var chunks=[];var streamSize=stream.data.length;var total=0;for(var size=readByte()(stream);size!==terminator;size=readByte()(stream)){if(!size)break;if(stream.pos+size>=streamSize){var availableSize=streamSize-stream.pos;chunks.push(readBytes(availableSize)(stream));total+=availableSize;break}chunks.push(readBytes(size)(stream));total+=size}var result=new Uint8Array(total);var offset=0;for(var i=0;i<chunks.length;i++){result.set(chunks[i],offset);offset+=chunks[i].length}return result}}
+var gceSchema=conditional({gce:[{codes:readBytes(2)},{byteSize:readByte()},{extras:readBits({future:{index:0,length:3},disposal:{index:3,length:3},userInput:{index:6},transparentColorGiven:{index:7}})},{delay:readUnsigned(true)},{transparentColorIndex:readByte()},{terminator:readByte()}]},function(stream){var codes=peekBytes(2)(stream);return codes[0]===0x21&&codes[1]===0xf9})
+var imageSchema=conditional({image:[{code:readByte()},{descriptor:[{left:readUnsigned(true)},{top:readUnsigned(true)},{width:readUnsigned(true)},{height:readUnsigned(true)},{lct:readBits({exists:{index:0},interlaced:{index:1},sort:{index:2},future:{index:3,length:2},size:{index:5,length:3}})}]},conditional({lct:readArray(3,function(stream,result,parent){return Math.pow(2,parent.descriptor.lct.size+1)})},function(stream,result,parent){return parent.descriptor.lct.exists}),{data:[{minCodeSize:readByte()},subBlocksSchema]}]},function(stream){return peekByte()(stream)===0x2c})
+var textSchema=conditional({text:[{codes:readBytes(2)},{blockSize:readByte()},{preData:function(stream,result,parent){return readBytes(parent.text.blockSize)(stream)}},subBlocksSchema]},function(stream){var codes=peekBytes(2)(stream);return codes[0]===0x21&&codes[1]===0x01})
+var applicationSchema=conditional({application:[{codes:readBytes(2)},{blockSize:readByte()},{id:function(stream,result,parent){return readString(parent.blockSize)(stream)}},subBlocksSchema]},function(stream){var codes=peekBytes(2)(stream);return codes[0]===0x21&&codes[1]===0xff})
+var commentSchema=conditional({comment:[{codes:readBytes(2)},subBlocksSchema]},function(stream){var codes=peekBytes(2)(stream);return codes[0]===0x21&&codes[1]===0xfe})
+var gifSchema=[{header:[{signature:readString(3)},{version:readString(3)}]},{lsd:[{width:readUnsigned(true)},{height:readUnsigned(true)},{gct:readBits({exists:{index:0},resolution:{index:1,length:3},sort:{index:4},size:{index:5,length:3}})},{backgroundColorIndex:readByte()},{pixelAspectRatio:readByte()}]},conditional({gct:readArray(3,function(stream,result){return Math.pow(2,result.lsd.gct.size+1)})},function(stream,result){return result.lsd.gct.exists}),{frames:loop([gceSchema,applicationSchema,commentSchema,imageSchema,textSchema],function(stream){var nextCode=peekByte()(stream);return nextCode===0x21||nextCode===0x2c})}]
+function deinterlace(pixels,width){var newPixels=new Array(pixels.length);var rows=pixels.length/width;var cpRow=function(toRow,fromRow){var fromPixels=pixels.slice(fromRow*width,(fromRow+1)*width);newPixels.splice.apply(newPixels,[toRow*width,width].concat(fromPixels))};var offsets=[0,4,2,1];var steps=[8,8,4,2];var fromRow=0;for(var pass=0;pass<4;pass++){for(var toRow=offsets[pass];toRow<rows;toRow+=steps[pass]){cpRow(toRow,fromRow);fromRow++}}return newPixels}
+function lzw(minCodeSize,data,pixelCount){var MAX_STACK_SIZE=4096;var nullCode=-1;var npix=pixelCount;var available,clear,code_mask,code_size,end_of_information,in_code,old_code,bits,code,i,datum,data_size,first,top,bi,pi;var dstPixels=new Array(pixelCount);var prefix=new Array(MAX_STACK_SIZE);var suffix=new Array(MAX_STACK_SIZE);var pixelStack=new Array(MAX_STACK_SIZE+1);data_size=minCodeSize;clear=1<<data_size;end_of_information=clear+1;available=clear+2;old_code=nullCode;code_size=data_size+1;code_mask=(1<<code_size)-1;for(code=0;code<clear;code++){prefix[code]=0;suffix[code]=code}datum=bits=count=first=top=pi=bi=0;for(i=0;i<npix;){if(top===0){if(bits<code_size){datum+=data[bi]<<bits;bits+=8;bi++;continue}code=datum&code_mask;datum>>=code_size;bits-=code_size;if(code>available||code==end_of_information)break;if(code==clear){code_size=data_size+1;code_mask=(1<<code_size)-1;available=clear+2;old_code=nullCode;continue}if(old_code==nullCode){pixelStack[top++]=suffix[code];old_code=code;first=code;continue}in_code=code;if(code==available){pixelStack[top++]=first;code=old_code}while(code>clear){pixelStack[top++]=suffix[code];code=prefix[code]}first=suffix[code]&0xff;pixelStack[top++]=first;if(available<MAX_STACK_SIZE){prefix[available]=old_code;suffix[available]=first;available++;if((available&code_mask)===0&&available<MAX_STACK_SIZE){code_size++;code_mask+=available}}old_code=in_code}top--;dstPixels[pi++]=pixelStack[top];i++}for(i=pi;i<npix;i++){dstPixels[i]=0}return dstPixels}
+function parseGIF(arrayBuffer){var byteData=new Uint8Array(arrayBuffer);return parse(buildStream(byteData),gifSchema)}
+function generatePatch(image){var totalPixels=image.pixels.length;var patchData=new Uint8ClampedArray(totalPixels*4);for(var i=0;i<totalPixels;i++){var pos=i*4;var colorIndex=image.pixels[i];var color=image.colorTable[colorIndex]||[0,0,0];patchData[pos]=color[0];patchData[pos+1]=color[1];patchData[pos+2]=color[2];patchData[pos+3]=colorIndex!==image.transparentIndex?255:0}return patchData}
+function decompressFrame(frame,gct,buildImagePatch){if(!frame.image){console.warn('gif frame does not have associated image.');return}var image=frame.image;var totalPixels=image.descriptor.width*image.descriptor.height;var pixels=lzw(image.data.minCodeSize,image.data.blocks,totalPixels);if(image.descriptor.lct.interlaced){pixels=deinterlace(pixels,image.descriptor.width)}var resultImage={pixels:pixels,dims:{top:frame.image.descriptor.top,left:frame.image.descriptor.left,width:frame.image.descriptor.width,height:frame.image.descriptor.height}};if(image.descriptor.lct&&image.descriptor.lct.exists){resultImage.colorTable=image.lct}else{resultImage.colorTable=gct}if(frame.gce){resultImage.delay=(frame.gce.delay||10)*10;resultImage.disposalType=frame.gce.extras.disposal;if(frame.gce.extras.transparentColorGiven){resultImage.transparentIndex=frame.gce.transparentColorIndex}}if(buildImagePatch){resultImage.patch=generatePatch(resultImage)}return resultImage}
+function decompressFrames(parsedGif,buildImagePatches){return parsedGif.frames.filter(function(f){return f.image}).map(function(f){return decompressFrame(f,parsedGif.gct,buildImagePatches)})}
+
+// ==================== App Logic ====================
+function formatBytes(bytes){if(bytes<1024)return bytes+' B';if(bytes<1024*1024)return(bytes/1024).toFixed(1)+' KB';return(bytes/(1024*1024)).toFixed(2)+' MB'}
+function targetToBytes(value,unit){return unit==='MB'?value*1024*1024:value*1024}
+
+document.querySelectorAll('.tab').forEach(function(tab){tab.addEventListener('click',function(){document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});tab.classList.add('active');document.getElementById(tab.dataset.tab).classList.add('active')})});
+
+function setupDropArea(dropId,inputId,handler){var drop=document.getElementById(dropId);var input=document.getElementById(inputId);drop.addEventListener('click',function(){input.click()});drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('dragover')});drop.addEventListener('dragleave',function(){drop.classList.remove('dragover')});drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('dragover');if(e.dataTransfer.files[0])handler(e.dataTransfer.files[0])});input.addEventListener('change',function(){if(input.files[0])handler(input.files[0])})}
+
+var videoFile=null;
+var lastGifBlob=null; // 视频转出的 GIF，用于直接去压缩
+var videoEl=document.getElementById('videoPreview');
+setupDropArea('videoDrop','videoInput',function(file){videoFile=file;var url=URL.createObjectURL(file);videoEl.src=url;videoEl.onloadedmetadata=function(){document.getElementById('videoSettings').style.display='block';document.getElementById('videoName').textContent=file.name;document.getElementById('videoDuration').textContent=videoEl.duration.toFixed(1)+' 秒';document.getElementById('videoResolution').textContent=videoEl.videoWidth+'×'+videoEl.videoHeight;document.getElementById('v2gStart').max=videoEl.duration;var durInput=document.getElementById('v2gDuration');durInput.max=videoEl.duration;durInput.value=videoEl.duration.toFixed(1);document.getElementById('v2gResult').style.display='none'}});
+
+document.getElementById('v2gRemove').addEventListener('click',function(){videoFile=null;videoEl.pause();videoEl.removeAttribute('src');videoEl.load();document.getElementById('videoSettings').style.display='none';document.getElementById('v2gResult').style.display='none';document.getElementById('videoInput').value='';document.getElementById('v2gProgress').style.display='none';});
+
+['Fps','Width','Colors'].forEach(function(name){var slider=document.getElementById('v2g'+name);var display=document.getElementById('v2g'+name+'Val');slider.addEventListener('input',function(){display.textContent=slider.value})});
+
+document.getElementById('v2gConvert').addEventListener('click',async function(){if(!videoFile)return;var btn=document.getElementById('v2gConvert');btn.disabled=true;var start=parseFloat(document.getElementById('v2gStart').value)||0;var duration=parseFloat(document.getElementById('v2gDuration').value)||3;var fps=parseInt(document.getElementById('v2gFps').value);var width=parseInt(document.getElementById('v2gWidth').value);var colors=parseInt(document.getElementById('v2gColors').value);var progressBar=document.getElementById('v2gProgress');var progressFill=document.getElementById('v2gProgressFill');var progressText=document.getElementById('v2gProgressText');progressBar.style.display='block';try{var gifBlob=await videoToGIF(videoEl,start,duration,fps,width,colors,function(p,msg){progressFill.style.width=(p*100)+'%';progressText.textContent=msg||'处理中... '+Math.round(p*100)+'%'});lastGifBlob=gifBlob;var url=URL.createObjectURL(gifBlob);document.getElementById('v2gResultImg').src=url;document.getElementById('v2gResultSize').textContent=formatBytes(gifBlob.size);document.getElementById('v2gDownload').href=url;document.getElementById('v2gResult').style.display='block';progressText.textContent='完成！';setTimeout(function(){progressBar.style.display='none'},1500)}catch(err){progressText.textContent='出错: '+err.message;console.error(err)}finally{btn.disabled=false}});
+
+async function videoToGIF(video,start,duration,fps,targetWidth,maxColors,onProgress){var canvas=document.createElement('canvas');var ctx=canvas.getContext('2d',{willReadFrequently:true});var srcW=video.videoWidth;var srcH=video.videoHeight;var scale=targetWidth/srcW;var w=targetWidth;var h=Math.round(srcH*scale);canvas.width=w;canvas.height=h;var end=Math.min(start+duration,video.duration);var effDuration=Math.max(0,end-start);var totalFrames=Math.ceil(effDuration*fps);var frameDelay=1000/fps;var gif=GIFEncoder();await seekTo(video,start);for(var i=0;i<totalFrames;i++){var currentTime=start+i/fps;if(currentTime>=end)break;await seekTo(video,currentTime);ctx.drawImage(video,0,0,w,h);var frameData=ctx.getImageData(0,0,w,h);var data=frameData.data;var palette=quantize(data,Math.min(maxColors,256));var index=applyPalette(data,palette);gif.writeFrame(index,w,h,{palette:palette,delay:frameDelay,transparent:false});onProgress((i+1)/totalFrames,'正在编码第 '+(i+1)+'/'+totalFrames+' 帧')}gif.finish();return new Blob([gif.bytes()],{type:'image/gif'})}
+function seekTo(video,time){return new Promise(function(resolve){var onSeeked=function(){video.removeEventListener('seeked',onSeeked);resolve()};video.addEventListener('seeked',onSeeked);video.currentTime=Math.max(0,time)})}
+
+var gifFile=null;var gifFrames=null;var gifRawData=null;
+
+// 用 MessageChannel 让出主线程：切到后台标签页也不会被定时器节流，进度条能实时刷新
+var gifTickPort=null,gifTickResolve=null;
+function gifNextTick(){return new Promise(function(resolve){if(!gifTickPort){var ch=new MessageChannel();gifTickPort=ch.port1;ch.port2.onmessage=function(){if(gifTickResolve){var r=gifTickResolve;gifTickResolve=null;r();}};}gifTickResolve=resolve;gifTickPort.postMessage(0);});}
+
+function gcNotify(msg,isError){
+  var bar=document.getElementById('gcProgress');
+  var txt=document.getElementById('gcProgressText');
+  var fill=document.getElementById('gcProgressFill');
+  bar.style.display='block';
+  txt.textContent=msg;
+  fill.style.background=isError?'#d93025':'';
+  if(isError)setTimeout(function(){bar.style.display='none';fill.style.background='';},6000);
+}
+
+async function loadGifToCompress(blob,name){
+  // 先清掉上一次的状态，避免「新文件解析失败，却点到旧数据」
+  gifFile=null;gifFrames=null;gifRawData=null;
+  var btn=document.getElementById('gcCompress');btn.disabled=true;btn.textContent='解析中...';
+  document.getElementById('gifSettings').style.display='block';
+  document.getElementById('gifPreview').removeAttribute('src');
+  document.getElementById('gifName').textContent=name||'上传的 GIF';
+  document.getElementById('gifOrigSize').textContent=formatBytes(blob.size);
+  document.getElementById('gifResolution').textContent='解析中...';
+  document.getElementById('gifFrames').textContent='解析中...';
+  document.getElementById('gcResult').style.display='none';
+  document.getElementById('gcProgress').style.display='none';
+  try{
+    // 扩展名可以伪造，先校验真实文件头
+    var head=new Uint8Array(await blob.slice(0,6).arrayBuffer());
+    var sig='';for(var h=0;h<head.length;h++)sig+=String.fromCharCode(head[h]);
+    if(sig!=='GIF87a'&&sig!=='GIF89a')throw new Error('这不是有效的 GIF 文件（文件头为 '+sig+'）');
+    var raw=new Uint8Array(await blob.arrayBuffer());
+    var gifInfo=parseGIF(raw);
+    var frames=decompressFrames(gifInfo,true).filter(Boolean);
+    if(!frames.length)throw new Error('GIF 中没有可读取的画面帧');
+    gifFile=new File([blob],name||'video.gif',{type:'image/gif'});
+    gifRawData=raw;gifFrames=frames;
+    document.getElementById('gifPreview').src=URL.createObjectURL(blob);
+    document.getElementById('gifResolution').textContent=gifInfo.lsd.width+'×'+gifInfo.lsd.height;
+    document.getElementById('gifFrames').textContent=frames.length;
+  }catch(e){
+    console.error('GIF parse error',e);
+    document.getElementById('gifResolution').textContent='-';
+    document.getElementById('gifFrames').textContent='解析失败';
+    gcNotify('GIF 解析失败：'+e.message,true);
+  }finally{btn.disabled=false;btn.textContent='压缩 GIF';}
+}
+setupDropArea('gifDrop','gifInput',async function(file){await loadGifToCompress(file,file.name)});
+
+// 从录制 / 视频转换结果一键去压缩：跳转 → 自动载入 → 自动开始压缩
+function sendToCompress(blob,name){
+  switchTab('gifcompress');
+  if(!blob){gcNotify('还没有可压缩的 GIF，请先完成录制或转换',true);return;}
+  loadGifToCompress(blob,name).then(function(){
+    var btn=document.getElementById('gcCompress');
+    if(!btn.disabled&&gifFrames&&gifFrames.length){
+      document.getElementById('gcProgressText').textContent='已自动载入，正在压缩...';
+      btn.click();
+    }
+  });
+}
+document.getElementById('v2gToCompress').addEventListener('click',function(){sendToCompress(lastGifBlob,'video.gif');});
+
+function switchTab(tabId){document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});var target=document.querySelector('.tab[data-tab="'+tabId+'"]');if(target)target.classList.add('active');document.getElementById(tabId).classList.add('active')}
+
+document.getElementById('gifRemove').addEventListener('click',function(){gifFile=null;gifFrames=null;gifRawData=null;document.getElementById('gifPreview').removeAttribute('src');document.getElementById('gifSettings').style.display='none';document.getElementById('gcResult').style.display='none';document.getElementById('gifInput').value='';document.getElementById('gcProgress').style.display='none';});
+
+['MaxColors','MinWidth','FrameStep'].forEach(function(name){var slider=document.getElementById('gc'+name);var display=document.getElementById('gc'+name+'Val');slider.addEventListener('input',function(){display.textContent=slider.value})});
+
+document.getElementById('gcCompress').addEventListener('click',async function(){
+  // 未就绪时给明确提示，不再静默 return
+  if(!gifFile||!gifFrames||!gifFrames.length||!gifRawData){gcNotify('请先上传 GIF，等「帧数」显示为数字后再点压缩',true);return;}
+  var btn=document.getElementById('gcCompress');btn.disabled=true;btn.textContent='压缩中...';
+  var targetSize=targetToBytes(parseFloat(document.getElementById('gcTarget').value),document.getElementById('gcUnit').value);
+  if(!(targetSize>0)){btn.disabled=false;btn.textContent='压缩 GIF';gcNotify('目标大小请填写大于 0 的数字',true);return;}
+  var maxColors=parseInt(document.getElementById('gcMaxColors').value);
+  var minWidth=parseInt(document.getElementById('gcMinWidth').value);
+  var frameStep=parseInt(document.getElementById('gcFrameStep').value);
+  var progressBar=document.getElementById('gcProgress');
+  var progressFill=document.getElementById('gcProgressFill');
+  var progressText=document.getElementById('gcProgressText');
+  progressBar.style.display='block';progressFill.style.background='';progressFill.style.width='0%';
+  progressText.textContent='准备中，正在读取 '+gifFrames.length+' 帧...';
+  try{
+    var result=await compressGIF(gifFrames,gifRawData,{targetSize:targetSize,maxColors:maxColors,minWidth:minWidth,frameStep:frameStep},function(p,msg){
+      progressFill.style.width=(p*100)+'%';progressText.textContent=msg||'处理中... '+Math.round(p*100)+'%';
+    });
+    if(!result||!result.blob)throw new Error('没有生成有效的压缩结果');
+    var url=URL.createObjectURL(result.blob);
+    document.getElementById('gcAfterImg').src=url;
+    document.getElementById('gcBeforeImg').src=URL.createObjectURL(gifFile);
+    document.getElementById('gcBeforeSize').textContent=formatBytes(gifFile.size);
+    document.getElementById('gcAfterSize').textContent=formatBytes(result.blob.size);
+    var ratio=((1-result.blob.size/gifFile.size)*100).toFixed(1);
+    document.getElementById('gcRatio').textContent='压缩率: '+ratio+'% · 尝试 '+result.attempts+' 轮';
+    document.getElementById('gcDownload').href=url;
+    document.getElementById('gcResult').style.display='block';
+    progressText.textContent='完成！';
+    setTimeout(function(){progressBar.style.display='none'},1500);
+  }catch(err){gcNotify('出错: '+err.message,true);console.error(err);}
+  finally{btn.disabled=false;btn.textContent='压缩 GIF';}
+});
+
+async function compressGIF(frames,rawData,opts,onProgress){var gifInfo=parseGIF(rawData);var origW=gifInfo.lsd.width;var origH=gifInfo.lsd.height;var compositor=document.createElement('canvas');compositor.width=origW;compositor.height=origH;var compCtx=compositor.getContext('2d',{willReadFrequently:true});var rgbaFrames=[];onProgress(0.05,'解码帧数据...');var prevDisposal=0;for(var i=0;i<frames.length;i++){var frame=frames[i];var patchCanvas=document.createElement('canvas');patchCanvas.width=frame.dims.width;patchCanvas.height=frame.dims.height;var patchCtx=patchCanvas.getContext('2d');var patchData=patchCtx.createImageData(frame.dims.width,frame.dims.height);patchData.data.set(frame.patch);patchCtx.putImageData(patchData,0,0);if(prevDisposal===2){compCtx.clearRect(0,0,origW,origH)}compCtx.drawImage(patchCanvas,frame.dims.left,frame.dims.top);var imgData=compCtx.getImageData(0,0,origW,origH);rgbaFrames.push({data:new Uint8ClampedArray(imgData.data),delay:frame.delay||100});if(frame.disposalType===2){compCtx.clearRect(frame.dims.left,frame.dims.top,frame.dims.width,frame.dims.height)}prevDisposal=frame.disposalType;if(i%3===2)await gifNextTick();}
+onProgress(0.2,'开始压缩尝试...');
+var strategies=[];strategies.push({scale:1.0,colors:Math.min(128,opts.maxColors)});strategies.push({scale:1.0,colors:Math.min(64,opts.maxColors)});strategies.push({scale:0.75,colors:Math.min(128,opts.maxColors)});strategies.push({scale:0.75,colors:Math.min(64,opts.maxColors)});strategies.push({scale:0.5,colors:Math.min(64,opts.maxColors)});strategies.push({scale:0.5,colors:Math.min(32,opts.maxColors)});strategies.push({scale:0.35,colors:Math.min(32,opts.maxColors)});strategies.push({scale:0.35,colors:16});
+var bestBlob=null;var attempts=0;
+for(var si=0;si<strategies.length;si++){var scale=strategies[si].scale;var colors=strategies[si].colors;attempts++;var targetW=Math.min(origW,Math.max(opts.minWidth,Math.round(origW*scale)));if(targetW<1)continue;var targetH=Math.round(origH*(targetW/origW));var sampledFrames=[];for(var j=0;j<rgbaFrames.length;j+=opts.frameStep){sampledFrames.push(rgbaFrames[j])}if(sampledFrames.length===0)continue;var gif=GIFEncoder();var origCanvas=document.createElement('canvas');origCanvas.width=origW;origCanvas.height=origH;var origCtx=origCanvas.getContext('2d',{willReadFrequently:true});var scaledCanvas=document.createElement('canvas');scaledCanvas.width=targetW;scaledCanvas.height=targetH;var scaledCtx=scaledCanvas.getContext('2d',{willReadFrequently:true});for(var k=0;k<sampledFrames.length;k++){var frame=sampledFrames[k];var imgData=new ImageData(new Uint8ClampedArray(frame.data),origW,origH);origCtx.putImageData(imgData,0,0);scaledCtx.clearRect(0,0,targetW,targetH);scaledCtx.drawImage(origCanvas,0,0,targetW,targetH);var scaledData=scaledCtx.getImageData(0,0,targetW,targetH);var palette=quantize(scaledData.data,Math.min(colors,256));var index=applyPalette(scaledData.data,palette);var delay=frame.delay*opts.frameStep;gif.writeFrame(index,targetW,targetH,{palette:palette,delay:delay});onProgress(0.2+0.75*((attempts-1+k/sampledFrames.length)/strategies.length),'第 '+attempts+'/'+strategies.length+' 轮 ('+targetW+'px, '+colors+'色) - 帧 '+(k+1)+'/'+sampledFrames.length);if(k%2===1)await gifNextTick();}gif.finish();var bytes=gif.bytes();var blob=new Blob([bytes],{type:'image/gif'});if(blob.size<=opts.targetSize){onProgress(1.0,'达标！');return{blob:blob,attempts:attempts}}if(!bestBlob||blob.size<bestBlob.size){bestBlob=blob}onProgress(0.2+0.75*(attempts/strategies.length),'第 '+attempts+'/'+strategies.length+' 轮: '+formatBytes(blob.size)+' (目标 '+formatBytes(opts.targetSize)+')');await gifNextTick();}
+onProgress(1.0,'已用最佳结果');if(!bestBlob)throw new Error('未能生成压缩结果，请换一个 GIF 重试');return{blob:bestBlob,attempts:attempts}}
+
+// ==================== 框选录制 GIF ====================
+// 始终直接录制共享流；裁剪与 GIF 编码在停止后完成，避免后台 Canvas 节流。
+var recStream=null, recRunning=false, recPhase='idle';
+var recRecorder=null, recChunks=[], recMime='', recFrames=0, recOpts=null;
+var recStartTs=0, recMeasuredDur=0, recGifDurMs=0, recRegion=null, recOutSize=null, recTimer=null, recLimitTimer=null;
+var recStopHandled=false, recSurfaceType='', recCaptureId=0, recSceneId=0, recTakeTimer=null, recAwaitScene=false, recResultUrl=null;
+var lastRecBlob=null, lastRecName='recording.gif', REC_MAX_MS=180000;
+var recOverlayEl=document.getElementById('recOverlay'), recVideoEl=document.getElementById('recSource');
+var recSelEl=document.getElementById('recSel'), recSelLabel=document.getElementById('recSelLabel');
+var recTipEl=document.getElementById('recTip'), recHudEl=document.getElementById('recHud');
+var recWorkspaceEl=document.getElementById('recWorkspace'), recSnapEl=document.getElementById('recSnap');
+var recDrag=null;
+
+function recStatus(msg){document.getElementById('recStatus').textContent=msg;}
+function recSetBusy(busy){
+  ['recStartBtn','recFullBtn','recReset'].forEach(function(id){document.getElementById(id).disabled=busy;});
+  document.getElementById('recOptions').querySelectorAll('input,select').forEach(function(el){el.disabled=busy;});
+  document.getElementById('recCaptureCancel').hidden=!(busy&&recPhase==='capture');
+}
+document.getElementById('recFps').addEventListener('input',function(){document.getElementById('recFpsVal').textContent=this.value;document.getElementById('recQualityFps').textContent=this.value+' 帧 / 秒';});
+document.getElementById('recWidth').addEventListener('change',function(){document.getElementById('recQualityWidth').textContent=Number(this.value)?'最大宽度 '+this.value+' px':'原始尺寸';});
+
+// 所有选区坐标保存为源像素；页面缩放/滚动/窗口大小改变不影响最终裁剪。
+function recDisplayRect(){
+  var box=recOverlayEl.getBoundingClientRect();
+  var vw=recVideoEl.videoWidth||1, vh=recVideoEl.videoHeight||1;
+  var scale=Math.min(box.width/vw,box.height/vh);
+  return {x:(box.width-vw*scale)/2,y:(box.height-vh*scale)/2,w:vw*scale,h:vh*scale,scale:scale,vw:vw,vh:vh,box:box};
+}
+function recPoint(e,r){return {x:Math.max(0,Math.min(r.vw,(e.clientX-r.box.left-r.x)/r.scale)),y:Math.max(0,Math.min(r.vh,(e.clientY-r.box.top-r.y)/r.scale))};}
+function recClampRegion(region){
+  var vw=recVideoEl.videoWidth, vh=recVideoEl.videoHeight;
+  var sw=Math.max(2,Math.min(vw,Math.round(region.sw))), sh=Math.max(2,Math.min(vh,Math.round(region.sh)));
+  return {sx:Math.max(0,Math.min(vw-sw,Math.round(region.sx))),sy:Math.max(0,Math.min(vh-sh,Math.round(region.sy))),sw:sw,sh:sh};
+}
+function recRenderSelection(){
+  if(!recRegion)return;
+  var r=recDisplayRect();
+  recSelEl.style.left=(r.x+recRegion.sx*r.scale)+'px';recSelEl.style.top=(r.y+recRegion.sy*r.scale)+'px';
+  recSelEl.style.width=(recRegion.sw*r.scale)+'px';recSelEl.style.height=(recRegion.sh*r.scale)+'px';
+  recSelLabel.textContent=recRegion.sw+' × '+recRegion.sh+' px';recSelEl.classList.add('show');
+  document.getElementById('recRegionWidth').value=recRegion.sw;document.getElementById('recRegionHeight').value=recRegion.sh;
+  document.getElementById('recRegionWidth').max=r.vw;document.getElementById('recRegionHeight').max=r.vh;
+}
+function recSelectFull(){recRegion={sx:0,sy:0,sw:recVideoEl.videoWidth,sh:recVideoEl.videoHeight};recRenderSelection();}
+if(typeof ResizeObserver==='function')new ResizeObserver(function(){if(recPhase==='select')recRenderSelection();}).observe(recOverlayEl);
+recVideoEl.addEventListener('resize',function(){if(recPhase==='select'&&recRegion){recRegion=recClampRegion(recRegion);recRenderSelection();}});
+
+function recFreeze(frame){
+  if(!frame&&(recVideoEl.readyState<2||!recVideoEl.videoWidth))return false;
+  try{
+    var cv=document.createElement('canvas');cv.width=frame?frame.width:recVideoEl.videoWidth;cv.height=frame?frame.height:recVideoEl.videoHeight;
+    cv.getContext('2d').drawImage(frame||recVideoEl,0,0,cv.width,cv.height);
+    recSnapEl.src=cv.toDataURL('image/png');recSnapEl.classList.add('show');return true;
+  }catch(err){console.warn('取景失败',err);return false;}
+}
+function recClearSceneTimer(){recSceneId++;clearTimeout(recTakeTimer);recTakeTimer=null;recAwaitScene=false;}
+function recPrepareScene(){
+  if(recPhase!=='select')return;
+  if(recSurfaceType!=='monitor')return;
+  recClearSceneTimer();recAwaitScene=true;
+  recTipEl.textContent='请切换到要录制的界面，停留约 2 秒后返回此页框选。';
+  recStatus('等待切换界面取景；可以自由切换窗口，选区不会锁住屏幕。');
+  if(document.hidden||!document.hasFocus())recTakeSceneWhenAway();
+}
+function recTakeSceneWhenAway(){
+  if(!recAwaitScene||recPhase!=='select')return;
+  clearTimeout(recTakeTimer);
+  var captureId=recCaptureId,sceneId=++recSceneId;
+  // 只在离开取景页后定格，避免把本工具自身拍入截图。
+  recTakeTimer=setTimeout(async function(){
+    if(recPhase!=='select'||!recAwaitScene||(!document.hidden&&document.hasFocus()))return;
+    var bitmap=null,ok=false;
+    try{
+      // grabFrame 直接读取轨道，窗口切后台时也不依赖 video 的绘制调度。
+      if(typeof ImageCapture==='function')bitmap=await new ImageCapture(recStream.getVideoTracks()[0]).grabFrame();
+      if(captureId!==recCaptureId||sceneId!==recSceneId||recPhase!=='select'||!recAwaitScene)return;
+      ok=recFreeze(bitmap);
+    }catch(err){
+      if(captureId!==recCaptureId||sceneId!==recSceneId||recPhase!=='select'||!recAwaitScene)return;
+      ok=recFreeze();
+    }finally{if(bitmap)bitmap.close();}
+    if(ok){
+      recAwaitScene=false;
+      recTipEl.textContent='已更新取景。拖动框选，可移动选区、拖动边角或输入宽高。';
+      recStatus('已定格目标界面，框好范围后点击「录制」。');
+    }else recStatus('取景未成功，请返回后点击「更新取景」重试，或改选目标窗口。');
+  },1200);
+}
+window.addEventListener('blur',recTakeSceneWhenAway);
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)recTakeSceneWhenAway();
+  else if(recRunning){recUpdateHud();recTickHud();}
+});
+
+function recTeardownStream(){
+  recClearSceneTimer();recDrag=null;
+  var stream=recStream;recStream=null;
+  if(stream)stream.getTracks().forEach(function(track){track.stop();});
+  recVideoEl.pause();recVideoEl.srcObject=null;
+  recSnapEl.classList.remove('show');recSnapEl.removeAttribute('src');recOverlayEl.classList.remove('live');
+}
+function recCancel(){
+  if(recRunning){recStop();return;}
+  if(recPhase==='encoding')return;
+  recCaptureId++;recPhase='idle';recTeardownStream();recWorkspaceEl.classList.remove('show');recSelEl.classList.remove('show');
+  recSetBusy(false);recStatus('录单个应用选「窗口」，跨应用操作选「整个屏幕」。直接录制会在授权共享后立即开始。');
+}
+async function recWaitFrame(){
+  for(var i=0;i<100;i++){
+    if(recVideoEl.videoWidth&&recVideoEl.readyState>=2)return;
+    if(!recStream||recStream.getVideoTracks()[0].readyState==='ended')throw new Error('屏幕共享已结束，请重新选择。');
+    await new Promise(function(resolve){setTimeout(resolve,50);});
+  }
+  throw new Error('未能读取共享画面，请重新选择窗口或屏幕。');
+}
+async function recCapture(direct){
+  if(recPhase!=='idle')return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia||!window.MediaRecorder){recStatus('请使用支持屏幕录制的 Chrome / Edge，并通过 HTTPS、localhost 或本地文件打开。');return;}
+  recPhase='capture';recSetBusy(true);var id=++recCaptureId,stream;
+  recStatus('请选择要录制的窗口、标签页或整个屏幕。');
+  try{
+    var controller=typeof CaptureController==='function'?new CaptureController():null;
+    var options={video:{displaySurface:direct?'monitor':'window',frameRate:{ideal:30},width:{ideal:7680},height:{ideal:4320}},audio:false,selfBrowserSurface:'exclude'};
+    if(controller){
+      // 在选择器打开前设置；不抢回焦点，也不把用户强制切到共享窗口。
+      try{controller.setFocusBehavior('no-focus-change');options.controller=controller;}catch(e){}
+    }
+    stream=await navigator.mediaDevices.getDisplayMedia(options);
+    if(id!==recCaptureId){stream.getTracks().forEach(function(t){t.stop();});return;}
+    recStream=stream;var track=stream.getVideoTracks()[0];
+    if(!track)throw new Error('没有可用的共享画面。');
+    var settings=track.getSettings?track.getSettings():{};recSurfaceType=settings.displaySurface||'';
+    track.contentHint='detail';
+    track.addEventListener('ended',function(){if(recStream!==stream)return;if(recRunning)recStop();else if(recPhase!=='encoding')recCancel();});
+    recVideoEl.srcObject=stream;await recVideoEl.play();await recWaitFrame();
+    if(id!==recCaptureId||recStream!==stream)return;
+    document.getElementById('recCaptureCancel').hidden=true;
+    if(direct){recSelectFull();recStartFlow();return;}
+    recPhase='select';recWorkspaceEl.classList.add('show');
+    document.getElementById('recSourceInfo').textContent=(recSurfaceType==='monitor'?'屏幕取景':'窗口取景')+' · '+recVideoEl.videoWidth+' × '+recVideoEl.videoHeight;
+    document.getElementById('recRefresh').hidden=recSurfaceType!=='monitor';
+    if(recSurfaceType==='monitor'){
+      if(!recFreeze())throw new Error('无法取得屏幕截图，请重新选择。');
+      recPrepareScene();
+    }else{
+      recOverlayEl.classList.add('live');
+      recTipEl.textContent='拖动框选，拖动选区移动，拖动边角调整大小；也可输入宽高。';
+      recStatus('框好范围后点击「录制」，立即开始。可以随时切换到目标窗口操作。');
+    }
+    recSelectFull();
+  }catch(err){
+    if(id!==recCaptureId)return;
+    recCancel();
+    recStatus(err&&err.name==='NotAllowedError'?'已取消共享，点击按钮即可重新选择。':'无法开始录制：'+((err&&err.message)||err));
+  }
+}
+
+// 新建选区、移动和八方向缩放均通过 Pointer Capture 完成，离开预览后松手也能结束。
+recOverlayEl.addEventListener('pointerdown',function(e){
+  if(recPhase!=='select'||e.button!==0||!e.isPrimary)return;
+  var r=recDisplayRect();
+  if(!e.target.dataset.handle&&(e.clientX<r.box.left+r.x||e.clientX>r.box.left+r.x+r.w||e.clientY<r.box.top+r.y||e.clientY>r.box.top+r.y+r.h))return;
+  var p=recPoint(e,r),handle=e.target.dataset.handle;
+  var mode=handle||(e.target.closest('.rec-sel')?'move':'new');
+  recClearSceneTimer();
+  recDrag={mode:mode,start:p,region:recRegion?Object.assign({},recRegion):null,pointerId:e.pointerId};
+  recOverlayEl.setPointerCapture(e.pointerId);e.preventDefault();
+  if(mode==='new'){recRegion=recClampRegion({sx:p.x,sy:p.y,sw:2,sh:2});recRenderSelection();}
+});
+recOverlayEl.addEventListener('pointermove',function(e){
+  if(!recDrag||recPhase!=='select'||e.pointerId!==recDrag.pointerId)return;
+  var d=recDrag,p=recPoint(e,recDisplayRect()),dx=p.x-d.start.x,dy=p.y-d.start.y,b=d.region;
+  if(d.mode==='new')recRegion=recClampRegion({sx:Math.min(d.start.x,p.x),sy:Math.min(d.start.y,p.y),sw:Math.abs(dx),sh:Math.abs(dy)});
+  else if(d.mode==='move')recRegion=recClampRegion({sx:b.sx+dx,sy:b.sy+dy,sw:b.sw,sh:b.sh});
+  else{
+    var left=b.sx,top=b.sy,right=b.sx+b.sw,bottom=b.sy+b.sh;
+    if(d.mode.indexOf('w')!==-1)left=Math.min(right-2,Math.max(0,b.sx+dx));
+    if(d.mode.indexOf('e')!==-1)right=Math.max(left+2,Math.min(recVideoEl.videoWidth,b.sx+b.sw+dx));
+    if(d.mode.indexOf('n')!==-1)top=Math.min(bottom-2,Math.max(0,b.sy+dy));
+    if(d.mode.indexOf('s')!==-1)bottom=Math.max(top+2,Math.min(recVideoEl.videoHeight,b.sy+b.sh+dy));
+    recRegion=recClampRegion({sx:left,sy:top,sw:right-left,sh:bottom-top});
+  }
+  recRenderSelection();
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(function(type){recOverlayEl.addEventListener(type,function(){recDrag=null;});});
+['Width','Height'].forEach(function(axis){document.getElementById('recRegion'+axis).addEventListener('change',function(){
+  if(recPhase!=='select'||!recRegion)return;
+  var value=Number(this.value);if(!isFinite(value)||value<2){recRenderSelection();return;}
+  recRegion[axis==='Width'?'sw':'sh']=value;recRegion=recClampRegion(recRegion);recRenderSelection();
+});});
+
+function recPad2(n){return String(n).padStart(2,'0');}
+function recUpdateHud(){
+  var s=Math.floor(Math.max(0,performance.now()-recStartTs)/1000);
+  document.getElementById('recHudTime').textContent=recPad2(Math.floor(s/60))+':'+recPad2(s%60);
+  document.getElementById('recHudFrames').textContent=formatBytes(recChunks.reduce(function(n,chunk){return n+chunk.size;},0));
+}
+function recTickHud(){if(recRunning){recUpdateHud();if(performance.now()-recStartTs>=REC_MAX_MS)recStop();}}
+function recStartFlow(){
+  if(!recRegion||!recStream||recRunning||recPhase==='encoding')return;
+  if(recStream.getVideoTracks()[0].readyState==='ended'){recCancel();recStatus('共享已结束，请重新选择。');return;}
+  var fps=Math.min(30,Math.max(5,Number(document.getElementById('recFps').value)||20));
+  var width=Math.max(0,Number(document.getElementById('recWidth').value)||0);
+  recRegion=recClampRegion(recRegion);
+  recOpts={fps:fps,width:width,colors:256,sourceWidth:recVideoEl.videoWidth,sourceHeight:recVideoEl.videoHeight};
+  var mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(function(type){return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(type);})||'';
+  var options={videoBitsPerSecond:Math.min(80000000,Math.max(16000000,Math.round(recOpts.sourceWidth*recOpts.sourceHeight*30*.25)))};
+  if(mime)options.mimeType=mime;
+  recChunks=[];recFrames=0;recStopHandled=false;
+  try{
+    try{recRecorder=new MediaRecorder(recStream,options);}catch(e){recRecorder=new MediaRecorder(recStream);}
+    recMime=recRecorder.mimeType||mime||'video/webm';
+    recRecorder.ondataavailable=function(e){if(e.data&&e.data.size)recChunks.push(e.data);};
+    // stop 事件始终晚于最终 dataavailable，包括致命错误先置 inactive 的情况。
+    recRecorder.onstop=function(){if(recRunning)recStop();recOnStopped();};
+    recRecorder.onerror=function(){recStatus('录制发生错误，正在保存已录画面。');if(recRunning)recStop();};
+    recRecorder.start(250);
+  }catch(err){recCancel();recStatus('无法启动录制：'+err.message);return;}
+  recClearSceneTimer();recDrag=null;recRunning=true;recPhase='recording';recStartTs=performance.now();recMeasuredDur=0;
+  recWorkspaceEl.classList.remove('show');recHudEl.classList.add('show');document.getElementById('recResult').style.display='none';
+  recStatus('正在录制，可自由切换界面。回到本页停止，或点击浏览器的「停止共享」。单次最长 3 分钟。');
+  recUpdateHud();recTimer=setInterval(recTickHud,250);recLimitTimer=setTimeout(recStop,REC_MAX_MS);
+}
+function recStop(){
+  if(!recRunning)return;
+  recRunning=false;clearInterval(recTimer);clearTimeout(recLimitTimer);
+  recMeasuredDur=Math.max(.05,(performance.now()-recStartTs)/1000);recPhase='encoding';recHudEl.classList.remove('show');
+  recShowProgress('正在生成高清 GIF…');recStatus('录制已结束，正在生成 GIF。');
+  if(recRecorder){
+    if(recRecorder.state!=='inactive'){
+      try{recRecorder.stop();}catch(err){recOnStopped();}
+    }
+    // inactive 也可能只是 error 与最终 dataavailable 之间的状态，等待 onstop 收尾。
+  }else recOnStopped();
+}
+async function recOnStopped(){
+  if(recStopHandled)return;recStopHandled=true;
+  var blob=recChunks.length?new Blob(recChunks,{type:recMime}):null;
+  recChunks=[];recTeardownStream();
+  try{
+    if(!blob||!blob.size)throw new Error('没有录到画面，请重新录制。');
+    var gifBlob=await recEncode(blob);recShowResult(gifBlob);recStatus('GIF 已生成，可以预览和下载。');
+  }catch(err){console.error(err);recStatus('生成 GIF 失败：'+err.message);}
+  finally{recPhase='idle';recRecorder=null;recSetBusy(false);recHideProgress();}
+}
+function recYield(){
+  if(typeof MessageChannel!=='function')return new Promise(function(r){setTimeout(r,0);});
+  return new Promise(function(resolve){var ch=new MessageChannel();ch.port1.onmessage=function(){ch.port1.close();ch.port2.close();resolve();};ch.port2.postMessage(0);});
+}
+function recSeek(v,t){
+  return new Promise(function(resolve,reject){
+    if(Math.abs(v.currentTime-t)<.0005&&v.readyState>=2)return resolve();
+    var timer=setTimeout(function(){finish(new Error('读取录制帧超时，请缩短录制后重试。'));},5000);
+    function finish(err){clearTimeout(timer);v.removeEventListener('seeked',done);v.removeEventListener('error',failed);if(err)reject(err);else resolve();}
+    function done(){finish();}function failed(){finish(new Error('录制帧无法读取。'));}
+    v.addEventListener('seeked',done);v.addEventListener('error',failed);
+    try{v.currentTime=t;}catch(err){finish(err);}
+  });
+}
+// 累计取整到 GIF 的 10ms 时间单位，避免 30fps 被逐帧四舍五入为 33fps。
+function recFrameDelay(index,step){return Math.max(20,(Math.round((index+1)*step*100)-Math.round(index*step*100))*10);}
+async function recEncode(blob){
+  var url=URL.createObjectURL(blob),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
+  try{
+    await new Promise(function(resolve,reject){
+      var timer=setTimeout(function(){finish(new Error('录制视频加载超时。'));},10000);
+      function finish(err){clearTimeout(timer);v.removeEventListener('loadeddata',loaded);v.removeEventListener('error',failed);if(err)reject(err);else resolve();}
+      function loaded(){finish();}function failed(){finish(new Error('无法解析录制视频。'));}
+      v.addEventListener('loadeddata',loaded);v.addEventListener('error',failed);v.src=url;v.load();
+    });
+    var dur=recMeasuredDur;if(isFinite(v.duration)&&v.duration>0)dur=Math.min(dur,v.duration);
+    if(!v.videoWidth||!v.videoHeight)throw new Error('录制视频没有可用画面。');
+    // 容许编码器调整源尺寸，保持选区在源画面中的相对位置。
+    var scaleX=v.videoWidth/recOpts.sourceWidth,scaleY=v.videoHeight/recOpts.sourceHeight;
+    var sx=Math.min(v.videoWidth-2,recRegion.sx*scaleX),sy=Math.min(v.videoHeight-2,recRegion.sy*scaleY);
+    var sw=Math.max(2,Math.min(recRegion.sw*scaleX,v.videoWidth-sx)),sh=Math.max(2,Math.min(recRegion.sh*scaleY,v.videoHeight-sy));
+    var outW=Math.max(2,Math.min(recOpts.width||Math.round(sw),Math.round(sw))),outH=Math.max(2,Math.round(sh*outW/sw));
+    recOutSize={w:outW,h:outH};
+    var total=Math.max(1,Math.ceil(dur*recOpts.fps)),step=dur/total;
+    var canvas=document.createElement('canvas');canvas.width=outW;canvas.height=outH;
+    var ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=outW<sw;ctx.imageSmoothingQuality='high';
+    var gif=GIFEncoder();recFrames=0;recGifDurMs=0;
+    for(var i=0;i<total;i++){
+      await recSeek(v,Math.min(Math.max(0,dur-.001),i*step));
+      ctx.drawImage(v,sx,sy,sw,sh,0,0,outW,outH);
+      var data=ctx.getImageData(0,0,outW,outH).data;
+      // 高清模式使用全画面统计调色板，保留细线、小字和稀有颜色。
+      var palette=quantize(data,256),indices=applyPalette(data,palette),delay=recFrameDelay(i,step);
+      gif.writeFrame(indices,outW,outH,{palette:palette,delay:delay});recFrames++;recGifDurMs+=delay;
+      recSetProgress((i+1)/total,'正在生成 GIF · '+(i+1)+' / '+total+' 帧');
+      await recYield();
+    }
+    gif.finish();return new Blob([gif.bytes()],{type:'image/gif'});
+  }finally{v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(url);}
+}
+function recShowProgress(msg){document.getElementById('recProgressFill').style.width='2%';document.getElementById('recProgressText').textContent=msg;document.getElementById('recProgress').style.display='block';}
+function recSetProgress(p,msg){document.getElementById('recProgressFill').style.width=Math.max(2,Math.min(100,p*100))+'%';document.getElementById('recProgressText').textContent=msg;}
+function recHideProgress(){document.getElementById('recProgress').style.display='none';}
+function recShowResult(blob){
+  lastRecBlob=blob;var d=new Date();lastRecName='rec-'+d.getFullYear()+recPad2(d.getMonth()+1)+recPad2(d.getDate())+'-'+recPad2(d.getHours())+recPad2(d.getMinutes())+recPad2(d.getSeconds())+'.gif';
+  if(recResultUrl)URL.revokeObjectURL(recResultUrl);recResultUrl=URL.createObjectURL(blob);
+  document.getElementById('recResultImg').src=recResultUrl;document.getElementById('recDownload').href=recResultUrl;document.getElementById('recDownload').download=lastRecName;
+  document.getElementById('recResultSize').textContent=formatBytes(blob.size);document.getElementById('recResultDur').textContent=(recGifDurMs/1000).toFixed(1)+' 秒';
+  document.getElementById('recResultInfo').textContent=recOutSize.w+' × '+recOutSize.h+' · '+recFrames+' 帧';
+  document.getElementById('recResultTip').style.display=blob.size>3*1024*1024?'block':'none';document.getElementById('recResult').style.display='block';
+}
+document.getElementById('recStartBtn').addEventListener('click',function(){recCapture(false);});
+document.getElementById('recFullBtn').addEventListener('click',function(){recCapture(true);});
+document.getElementById('recActStart').addEventListener('click',recStartFlow);
+document.getElementById('recActFull').addEventListener('click',recSelectFull);
+document.getElementById('recActCancel').addEventListener('click',recCancel);
+document.getElementById('recCaptureCancel').addEventListener('click',recCancel);
+document.getElementById('recRefresh').addEventListener('click',recPrepareScene);
+document.getElementById('recChangeSource').addEventListener('click',function(){recCancel();recCapture(false);});
+document.getElementById('recHudStop').addEventListener('click',recStop);
+document.getElementById('recToCompress').addEventListener('click',function(){sendToCompress(lastRecBlob,lastRecName);});
+document.getElementById('recReset').addEventListener('click',function(){document.getElementById('recResult').style.display='none';recCapture(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(recRunning)recStop();else if(recPhase==='select'||recPhase==='capture')recCancel();}});
+window.addEventListener('pagehide',function(){
+  recCaptureId++;clearInterval(recTimer);clearTimeout(recLimitTimer);recClearSceneTimer();
+  if(recRecorder&&recRecorder.state!=='inactive'){recRecorder.onstop=null;recRecorder.stop();}
+  recRunning=false;recTeardownStream();if(recResultUrl)URL.revokeObjectURL(recResultUrl);
+  if(edResultUrl)URL.revokeObjectURL(edResultUrl);
+});
+
+/* ==================== 手绘编辑 ==================== */
+var edFrames=null, edW=0, edH=0, edDelays=null, edAnnos=[], edCur=0;
+var edTool='arrow', edColor='#e11d48', edWidth=4, edDrawing=null, edBaseUrl=null;
+var edResultBlob=null, edResultUrl=null, edFileName='edited.gif', edLoading=false;
+
+function edNotify(msg,bad){
+  var tip=document.getElementById('edTip');tip.textContent=msg;
+  tip.style.color=bad?'#b91c1c':'#a1738a';
+  if(bad){setTimeout(function(){if(tip.textContent===msg)tip.style.color='#a1738a';},5000);}
+}
+function edReset(){
+  edFrames=null;edAnnos=[];edCur=0;edDrawing=null;edResultBlob=null;
+  document.getElementById('edResult').style.display='none';
+  document.getElementById('edWorkspace').style.display='none';
+  document.getElementById('edDrop').style.display='block';
+  if(edBaseUrl){URL.revokeObjectURL(edBaseUrl);edBaseUrl=null;}
+  if(edResultUrl){URL.revokeObjectURL(edResultUrl);edResultUrl=null;}
+}
+// 把 GIF 解成每帧完整 RGBA（合成 disposal），返回 {w,h,frames:[{data,delay}]}
+async function edDecodeGif(blob){
+  var raw=new Uint8Array(await blob.arrayBuffer());
+  var info=parseGIF(raw);
+  var w=info.lsd.width,h=info.lsd.height;
+  var frames=decompressFrames(info,true);
+  if(!frames.length)throw new Error('这个 GIF 没有可编辑的画面。');
+  var comp=document.createElement('canvas');comp.width=w;comp.height=h;
+  var cctx=comp.getContext('2d',{willReadFrequently:true});
+  var out=[],prevDisposal=0;
+  for(var i=0;i<frames.length;i++){
+    var f=frames[i];
+    var pc=document.createElement('canvas');pc.width=f.dims.width;pc.height=f.dims.height;
+    var pctx=pc.getContext('2d');
+    var img=pctx.createImageData(f.dims.width,f.dims.height);img.data.set(f.patch);
+    pctx.putImageData(img,0,0);
+    if(prevDisposal===2)cctx.clearRect(0,0,w,h);
+    cctx.drawImage(pc,f.dims.left,f.dims.top);
+    out.push({data:new Uint8ClampedArray(cctx.getImageData(0,0,w,h).data),delay:f.delay||100});
+    if(f.disposalType===2)cctx.clearRect(f.dims.left,f.dims.top,f.dims.width,f.dims.height);
+    prevDisposal=f.disposalType;
+    if(i%4===3)await gifNextTick();
+  }
+  return {w:w,h:h,frames:out};
+}
+// 确定性伪随机：同一笔触重绘时抖动一致，不会闪
+function edJitter(seed){var x=Math.sin(seed*12.9898+78.233)*43758.5453;return (x-Math.floor(x))*2-1;}
+function edSketchLine(ctx,x1,y1,x2,y2,seed,amt){
+  var mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy)||1;
+  var nx=-dy/len,ny=dx/len;
+  for(var pass=0;pass<2;pass++){
+    var j=edJitter(seed+pass*7)*amt;
+    ctx.beginPath();
+    ctx.moveTo(x1+edJitter(seed+pass*3)*amt*.45,y1+edJitter(seed+pass*3+1)*amt*.45);
+    ctx.quadraticCurveTo(mx+nx*j,my+ny*j,x2+edJitter(seed+pass*5)*amt*.45,y2+edJitter(seed+pass*5+1)*amt*.45);
+    ctx.stroke();
+  }
+}
+function edDrawAnno(ctx,a,scale){
+  var w=a.width*(scale||1), s=a.seed||1;
+  ctx.save();
+  ctx.strokeStyle=a.color;ctx.fillStyle=a.color;ctx.lineWidth=w;
+  ctx.lineCap='round';ctx.lineJoin='round';
+  var pts=a.points||[];
+  if(a.tool==='arrow'&&pts.length>=2){
+    var x1=pts[0][0],y1=pts[0][1],x2=pts[1][0],y2=pts[1][1];
+    edSketchLine(ctx,x1,y1,x2,y2,s,w*.55);
+    var ang=Math.atan2(y2-y1,x2-x1),hl=Math.max(9*scale,w*3.4);
+    var spread=.45;
+    edSketchLine(ctx,x2,y2,x2-hl*Math.cos(ang-spread),y2-hl*Math.sin(ang-spread),s+11,w*.5);
+    edSketchLine(ctx,x2,y2,x2-hl*Math.cos(ang+spread),y2-hl*Math.sin(ang+spread),s+23,w*.5);
+  }else if(a.tool==='rect'&&pts.length>=2){
+    var x=Math.min(pts[0][0],pts[1][0]),y=Math.min(pts[0][1],pts[1][1]);
+    var rw=Math.abs(pts[1][0]-pts[0][0]),rh=Math.abs(pts[1][1]-pts[0][1]);
+    if(rw<2||rh<2){ctx.restore();return;}
+    var j=w*.7;
+    edSketchLine(ctx,x-j,y,x+rw+j,y,s,w*.55);
+    edSketchLine(ctx,x+rw,y-j,x+rw,y+rh+j,s+9,w*.55);
+    edSketchLine(ctx,x+rw+j,y+rh,x-j,y+rh,s+17,w*.55);
+    edSketchLine(ctx,x,y+rh+j,x,y-j,s+25,w*.55);
+  }else if(a.tool==='ellipse'&&pts.length>=2){
+    var cx=(pts[0][0]+pts[1][0])/2,cy=(pts[0][1]+pts[1][1])/2;
+    var rx=Math.abs(pts[1][0]-pts[0][0])/2,ry=Math.abs(pts[1][1]-pts[0][1])/2;
+    if(rx<2||ry<2){ctx.restore();return;}
+    for(var pass=0;pass<2;pass++){
+      ctx.beginPath();
+      for(var k=0;k<=30;k++){
+        var t=k/30*Math.PI*2;
+        var rj=1+edJitter(s+pass*31+k)*.025;
+        var px=cx+Math.cos(t)*rx*rj,py=cy+Math.sin(t)*ry*rj;
+        if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+      }
+      ctx.stroke();
+    }
+  }else if(a.tool==='pen'&&pts.length>=2){
+    for(var pass=0;pass<2;pass++){
+      ctx.beginPath();
+      for(var p=0;p<pts.length;p++){
+        var jx=edJitter(s+pass*41+p)*w*.22, jy=edJitter(s+pass*41+p+1000)*w*.22;
+        if(p===0)ctx.moveTo(pts[p][0]+jx,pts[p][1]+jy);else ctx.lineTo(pts[p][0]+jx,pts[p][1]+jy);
+      }
+      ctx.stroke();
+    }
+  }else if(a.tool==='text'&&pts.length>=1){
+    var fs=Math.max(16*scale,a.width*6*scale);
+    ctx.font='700 '+fs+'px "Segoe Print","Bradley Hand","Comic Sans MS","PingFang SC",cursive';
+    ctx.textBaseline='top';
+    ctx.lineWidth=fs*.28;ctx.strokeStyle='rgba(255,255,255,.92)';
+    ctx.strokeText(a.text||'',pts[0][0],pts[0][1]);
+    ctx.fillStyle=a.color;ctx.fillText(a.text||'',pts[0][0],pts[0][1]);
+  }
+  ctx.restore();
+}
+function edRender(){
+  if(!edFrames)return;
+  var cv=document.getElementById('edCanvas');
+  var ctx=cv.getContext('2d',{willReadFrequently:true});
+  var f=edFrames[edCur];
+  ctx.putImageData(new ImageData(new Uint8ClampedArray(f.data),edW,edH),0,0);
+  var all=document.getElementById('edAllFrames').checked;
+  for(var i=0;i<edAnnos.length;i++){
+    var a=edAnnos[i];
+    if(a.all===all||(!all&&a.frame===edCur))edDrawAnno(ctx,a,1);
+  }
+  if(edDrawing)edDrawAnno(ctx,edDrawing,1);
+}
+function edEventPos(e){
+  var cv=document.getElementById('edCanvas'),r=cv.getBoundingClientRect();
+  return [Math.max(0,Math.min(edW,(e.clientX-r.left)/r.width*edW)),
+          Math.max(0,Math.min(edH,(e.clientY-r.top)/r.height*edH))];
+}
+function edSetTool(tool){
+  edTool=tool;
+  document.querySelectorAll('.ed-tool').forEach(function(b){b.classList.toggle('active',b.dataset.tool===tool);});
+  document.getElementById('edStage').classList.toggle('pen-mode',tool==='pen'||tool==='eraser');
+  if(tool!=='text')document.getElementById('edTextInput').style.display='none';
+}
+function edRemoveAt(x,y){
+  var all=document.getElementById('edAllFrames').checked;
+  for(var i=edAnnos.length-1;i>=0;i--){
+    var a=edAnnos[i];
+    if(!(a.all===all||(!all&&a.frame===edCur)))continue;
+    var pts=a.points||[],hit=false;
+    if(pts.length===1)hit=Math.hypot(pts[0][0]-x,pts[0][1]-y)<Math.max(22,a.width*4);
+    else for(var k=0;k<pts.length-1;k++){
+      var x1=pts[k][0],y1=pts[k][1],x2=pts[k+1][0],y2=pts[k+1][1];
+      var dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy;
+      var t=L?Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/L)):0;
+      if(Math.hypot(x-(x1+t*dx),y-(y1+t*dy))<Math.max(14,a.width*3)){hit=true;break;}
+    }
+    if(hit){edAnnos.splice(i,1);return true;}
+  }
+  return false;
+}
+async function edLoadGif(blob,name){
+  edReset();edLoading=true;
+  edNotify('正在解析 GIF...');
+  try{
+    var d=await edDecodeGif(blob);
+    edW=d.w;edH=d.h;edFrames=d.frames;edDelays=null;
+    edFileName=name||'edited.gif';
+    var cv=document.getElementById('edCanvas');cv.width=edW;cv.height=edH;
+    document.getElementById('edFileName').textContent=edFileName;
+    document.getElementById('edFileMeta').textContent=edW+' × '+edH+' · '+edFrames.length+' 帧 · '+formatBytes(blob.size);
+    document.getElementById('edDrop').style.display='none';
+    document.getElementById('edWorkspace').style.display='block';
+    document.getElementById('edFrameLabel').textContent='第 1 / '+edFrames.length+' 帧';
+    edCur=0;edRender();
+    edNotify('已载入。选工具后在画面上拖动绘制，画完点「生成 GIF」。');
+  }catch(e){edReset();edNotify('解析失败：'+e.message,true);}
+  finally{edLoading=false;}
+}
+async function edExport(){
+  if(!edFrames||!edFrames.length){edNotify('请先载入一个 GIF',true);return;}
+  var btn=document.getElementById('edExport');btn.disabled=true;
+  var bar=document.getElementById('edProgress');bar.style.display='block';
+  try{
+    var gif=GIFEncoder();
+    var cv=document.createElement('canvas');cv.width=edW;cv.height=edH;
+    var ctx=cv.getContext('2d',{willReadFrequently:true});
+    var all=document.getElementById('edAllFrames').checked;
+    for(var i=0;i<edFrames.length;i++){
+      var f=edFrames[i];
+      ctx.putImageData(new ImageData(new Uint8ClampedArray(f.data),edW,edH),0,0);
+      for(var k=0;k<edAnnos.length;k++){
+        var a=edAnnos[k];
+        if(a.all===all||(!all&&a.frame===i))edDrawAnno(ctx,a,1);
+      }
+      var data=ctx.getImageData(0,0,edW,edH).data;
+      var palette=quantize(data,256),indices=applyPalette(data,palette);
+      gif.writeFrame(indices,edW,edH,{palette:palette,delay:f.delay});
+      document.getElementById('edProgressFill').style.width=((i+1)/edFrames.length*100)+'%';
+      document.getElementById('edProgressText').textContent='正在生成 GIF · '+(i+1)+' / '+edFrames.length+' 帧';
+      await gifNextTick();
+    }
+    gif.finish();
+    edResultBlob=new Blob([gif.bytes()],{type:'image/gif'});
+    if(edResultUrl)URL.revokeObjectURL(edResultUrl);
+    edResultUrl=URL.createObjectURL(edResultBlob);
+    document.getElementById('edResultImg').src=edResultUrl;
+    document.getElementById('edDownload').href=edResultUrl;
+    document.getElementById('edDownload').download=edFileName.replace(/\.gif$/i,'')+'-edited.gif';
+    document.getElementById('edResultSize').textContent=formatBytes(edResultBlob.size);
+    document.getElementById('edResultInfo').textContent=edW+' × '+edH+' · '+edFrames.length+' 帧 · '+edAnnos.length+' 处标注';
+    document.getElementById('edResult').style.display='block';
+    document.getElementById('edProgressText').textContent='完成！';
+    setTimeout(function(){bar.style.display='none';},1200);
+    edNotify('生成完成，可下载或送去压缩。');
+  }catch(e){edNotify('生成失败：'+e.message,true);}
+  finally{btn.disabled=false;}
+}
+// 事件绑定
+setupDropArea('edDrop','edInput',function(file){edLoadGif(file,file.name);});
+document.getElementById('edRemove').addEventListener('click',edReset);
+document.getElementById('edTools').addEventListener('click',function(e){
+  var b=e.target.closest('.ed-tool');if(!b)return;var t=b.dataset.tool;
+  if(t==='undo'){if(edAnnos.length){edAnnos.pop();edRender();edNotify('已撤销上一笔');}else edNotify('没有可撤销的标注');return;}
+  if(t==='clear'){if(edAnnos.length){edAnnos=[];edRender();edNotify('已清空全部标注');}else edNotify('没有可清空的标注');return;}
+  edSetTool(t);
+});
+document.getElementById('edColors').addEventListener('click',function(e){
+  var b=e.target.closest('.ed-color');if(!b)return;
+  edColor=b.dataset.color;
+  document.querySelectorAll('.ed-color').forEach(function(x){x.classList.toggle('active',x===b);});
+});
+document.getElementById('edWidth').addEventListener('input',function(){edWidth=parseInt(this.value);document.getElementById('edWidthVal').textContent=edWidth;});
+document.getElementById('edFramePrev').addEventListener('click',function(){if(!edFrames)return;edCur=(edCur-1+edFrames.length)%edFrames.length;document.getElementById('edFrameLabel').textContent='第 '+(edCur+1)+' / '+edFrames.length+' 帧';edRender();});
+document.getElementById('edFrameNext').addEventListener('click',function(){if(!edFrames)return;edCur=(edCur+1)%edFrames.length;document.getElementById('edFrameLabel').textContent='第 '+(edCur+1)+' / '+edFrames.length+' 帧';edRender();});
+document.getElementById('edAllFrames').addEventListener('change',edRender);
+(function(){
+  var cv=document.getElementById('edCanvas');
+  function down(e){
+    if(!edFrames)return;
+    var p=edEventPos(e);
+    if(edTool==='text'){
+      var box=document.getElementById('edTextInput');
+      box.style.display='flex';box.style.left=Math.min(e.clientX,window.innerWidth-260)+'px';box.style.top=e.clientY+'px';
+      document.getElementById('edTextValue').value='';
+      document.getElementById('edTextValue').focus();
+      edDrawing={tool:'text',color:edColor,width:edWidth,points:[p],text:'',seed:Math.random()*1000};
+      return;
+    }
+    if(edTool==='eraser'){if(edRemoveAt(p[0],p[1]))edRender();return;}
+    edDrawing={tool:edTool,color:edColor,width:edWidth,points:[p],seed:Math.random()*1000};
+    cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);
+  }
+  function move(e){
+    if(!edDrawing||edTool==='text')return;
+    var p=edEventPos(e);
+    if(edDrawing.tool==='arrow'||edDrawing.tool==='rect'||edDrawing.tool==='ellipse'){
+      edDrawing.points[1]=p;
+    }else{
+      var last=edDrawing.points[edDrawing.points.length-1];
+      if(Math.hypot(p[0]-last[0],p[1]-last[1])>edW/300)edDrawing.points.push(p);
+    }
+    edRender();
+  }
+  function up(e){
+    if(!edDrawing)return;
+    if(edTool==='text')return;
+    var pts=edDrawing.points;
+    var valid=(edDrawing.tool==='text')||(pts.length>=2&&(edDrawing.tool!=='pen'||pts.length>=2));
+    if(valid){
+      var all=document.getElementById('edAllFrames').checked;
+      edDrawing.all=all;edDrawing.frame=edCur;
+      edAnnos.push(edDrawing);
+    }
+    edDrawing=null;edRender();
+  }
+  cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',move);
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+})();
+function edConfirmText(){
+  if(!edDrawing||edDrawing.tool!=='text')return;
+  var v=document.getElementById('edTextValue').value.trim();
+  if(v){
+    edDrawing.text=v;
+    var all=document.getElementById('edAllFrames').checked;
+    edDrawing.all=all;edDrawing.frame=edCur;
+    edAnnos.push(edDrawing);
+  }
+  edDrawing=null;document.getElementById('edTextInput').style.display='none';edRender();
+}
+document.getElementById('edTextOk').addEventListener('click',edConfirmText);
+document.getElementById('edTextCancel').addEventListener('click',function(){edDrawing=null;document.getElementById('edTextInput').style.display='none';edRender();});
+document.getElementById('edTextValue').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();edConfirmText();}if(e.key==='Escape'){edDrawing=null;document.getElementById('edTextInput').style.display='none';edRender();}});
+document.getElementById('edExport').addEventListener('click',edExport);
+document.getElementById('edToCompress').addEventListener('click',function(){sendToCompress(edResultBlob,'edited.gif');});
+document.getElementById('edAgain').addEventListener('click',function(){document.getElementById('edResult').style.display='none';});
+document.getElementById('recToEdit').addEventListener('click',function(){
+  switchTab('gifedit');
+  if(lastRecBlob)edLoadGif(lastRecBlob,lastRecName);
+  else edNotify('还没有可编辑的 GIF，请先完成录制',true);
+});
+
+</script>
+</body>
+</html>
